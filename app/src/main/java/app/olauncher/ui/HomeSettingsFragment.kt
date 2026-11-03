@@ -54,6 +54,7 @@ class HomeSettingsFragment : BaseFragment() {
         binding.rowDateTime.setOnClickListener { showDateTimeMenu(it) }
         binding.rowAlignment.setOnClickListener { showAlignmentMenu(it) }
         binding.rowTextSize.setOnClickListener { showTextSizeDialog() }
+        binding.rowTypography.setOnClickListener { findNavController().navigate(R.id.action_homeSettings_to_fonts) }
 
         // Set the switch state first, then listen, so the initial value does not fire the listener.
         binding.rowStatusBar.isChecked = prefs.showStatusBar

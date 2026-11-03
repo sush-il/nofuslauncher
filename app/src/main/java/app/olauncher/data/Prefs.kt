@@ -47,6 +47,7 @@ class Prefs(context: Context) {
     private val DOT_MATRIX_CLOCK = "DOT_MATRIX_CLOCK"
     private val SHOW_APP_USAGE = "SHOW_APP_USAGE"
     private val FOLDERS = "FOLDERS"
+    private val FONT_CHOICE = "FONT_CHOICE"
     private val SYSTEM_WALLPAPER = "SYSTEM_WALLPAPER"
     private val THEME_CHOICE = "THEME_CHOICE"
     private val SOLID_COLOR = "SOLID_COLOR"
@@ -251,6 +252,11 @@ class Prefs(context: Context) {
     var solidColor: Int
         get() = prefs.getInt(SOLID_COLOR, -1)
         set(value) = prefs.edit { putInt(SOLID_COLOR, value) }
+
+    /** 0 Space Grotesk, 1 system, 2 serif, 3 monospace, 4 light. See ThemeHelper. */
+    var fontChoice: Int
+        get() = prefs.getInt(FONT_CHOICE, 0)
+        set(value) = prefs.edit { putInt(FONT_CHOICE, value) }
 
     var folders: List<AppFolder>
         get() = try {

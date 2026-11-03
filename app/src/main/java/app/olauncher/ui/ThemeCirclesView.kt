@@ -5,13 +5,12 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import app.olauncher.R
+import app.olauncher.helper.mainTypeface
 
 /** A row of round color choices. The selected one gets a white ring and a check. */
 class ThemeCirclesView @JvmOverloads constructor(
@@ -43,7 +42,7 @@ class ThemeCirclesView @JvmOverloads constructor(
         textAlign = Paint.Align.CENTER
         textSize = 15 * density
         color = Color.WHITE
-        typeface = ResourcesCompat.getFont(context, R.font.space_grotesk)?.let { Typeface.create(it, Typeface.BOLD) }
+        typeface = context.mainTypeface(bold = true)
     }
     private val check = Path()
 

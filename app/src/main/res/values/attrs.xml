@@ -11,7 +11,11 @@
     <attr name="primaryShadeColor" format="color" />
     <attr name="dialogShadeColor" format="color" />
     <attr name="primaryShadeDarkColor" format="color" />
-    <attr name="mainFontFamily" format="string" />
+    <attr name="mainFontFamily" format="reference|string" />
+    <attr name="mainTextStyle" format="flags">
+        <flag name="normal" value="0" />
+        <flag name="bold" value="1" />
+    </attr>
     <declare-styleable name="SettingsRow">
         <attr name="rowIcon" format="reference" />
         <attr name="rowTitle" format="string" />

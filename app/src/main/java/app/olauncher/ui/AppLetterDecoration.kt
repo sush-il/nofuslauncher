@@ -2,12 +2,11 @@ package app.olauncher.ui
 
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Typeface
 import android.graphics.Rect
 import android.view.View
-import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import app.olauncher.R
+import app.olauncher.helper.mainTypeface
 import app.olauncher.data.AppModel
 
 /**
@@ -27,8 +26,7 @@ class AppLetterDecoration(
         color = recyclerView.context.getColor(R.color.textSectionHeader)
         textSize = 13 * density
         letterSpacing = 0.1f
-        typeface = ResourcesCompat.getFont(recyclerView.context, R.font.space_grotesk)
-            ?.let { Typeface.create(it, Typeface.BOLD) }
+        typeface = recyclerView.context.mainTypeface(bold = true)
     }
 
     var enabled = true

@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="24dp"
-        android:fontFamily="@font/space_grotesk"
+        android:fontFamily="?attr/mainFontFamily"
         android:letterSpacing="0.2"
         android:text="@string/quick_settings_title"
         android:textAllCaps="true"
@@ -44,7 +44,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/space_grotesk"
+                android:fontFamily="?attr/mainFontFamily"
                 android:text="@string/settings_theme_title"
                 android:textColor="@color/textOnSurface"
                 android:textSize="17sp"
@@ -53,7 +53,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/space_grotesk"
+                android:fontFamily="?attr/mainFontFamily"
                 android:text="@string/settings_theme_sub"
                 android:textColor="@color/textOnSurfaceMuted"
                 android:textSize="15sp" />

@@ -94,7 +94,21 @@
         android:id="@+id/homeSettingsFragment"
         android:name="app.olauncher.ui.HomeSettingsFragment"
         android:label="HomeSettingsFragment"
-        tools:layout="@layout/fragment_settings_home" />
+        tools:layout="@layout/fragment_settings_home">
+        <action
+            android:id="@+id/action_homeSettings_to_fonts"
+            app:destination="@id/fontSettingsFragment"
+            app:enterAnim="@anim/fade_enter"
+            app:exitAnim="@anim/fade_exit"
+            app:popEnterAnim="@anim/fade_enter"
+            app:popExitAnim="@anim/fade_exit" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/fontSettingsFragment"
+        android:name="app.olauncher.ui.FontSettingsFragment"
+        android:label="FontSettingsFragment"
+        tools:layout="@layout/fragment_settings_fonts" />
 
     <fragment
         android:id="@+id/gesturesSettingsFragment"

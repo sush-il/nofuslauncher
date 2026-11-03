@@ -27,7 +27,7 @@
             android:id="@+id/rowTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/space_grotesk"
+            android:fontFamily="?attr/mainFontFamily"
             android:textColor="@color/textOnSurface"
             android:textSize="19sp" />
 
@@ -36,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:fontFamily="@font/space_grotesk"
+            android:fontFamily="?attr/mainFontFamily"
             android:textColor="@color/textOnSurfaceMuted"
             android:textSize="15sp" />
     </LinearLayout>

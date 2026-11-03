@@ -56,6 +56,10 @@ class SettingsRow @JvmOverloads constructor(
         (findViewById<android.widget.FrameLayout>(R.id.rowTrailing)).addView(view)
     }
 
+    fun setTitleTypeface(typeface: android.graphics.Typeface?) {
+        title.typeface = typeface
+    }
+
     /** Bold, uppercase title with no subtitle: used for action lists. */
     fun asAction(label: String) {
         title.text = label.uppercase()

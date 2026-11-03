@@ -103,6 +103,14 @@
             <LinearLayout style="@style/SettingsGroup">
 
                 <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowTypography"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_text"
+                    app:rowSubtitle="@string/typography_sub"
+                    app:rowTitle="@string/typography_title" />
+
+                <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowBold"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

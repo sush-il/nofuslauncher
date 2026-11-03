@@ -3,13 +3,12 @@ package app.olauncher.ui
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
-import androidx.core.content.res.ResourcesCompat
 import app.olauncher.R
+import app.olauncher.helper.mainTypeface
 
 /** Vertical A-Z strip. Touch or drag on it to jump to a letter. */
 class AlphabetRailView @JvmOverloads constructor(
@@ -24,8 +23,7 @@ class AlphabetRailView @JvmOverloads constructor(
         color = context.getColor(R.color.textOnSurface)
         textSize = 15 * density
         textAlign = Paint.Align.CENTER
-        typeface = ResourcesCompat.getFont(context, R.font.space_grotesk)
-            ?.let { Typeface.create(it, Typeface.BOLD) }
+        typeface = context.mainTypeface(bold = true)
     }
 
     var letters: List<String> = emptyList()

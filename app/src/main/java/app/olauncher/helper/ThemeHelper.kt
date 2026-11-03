@@ -3,7 +3,11 @@ package app.olauncher.helper
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.util.TypedValue
+import androidx.core.content.res.ResourcesCompat
+import app.olauncher.R
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatDelegate
 import app.olauncher.data.Prefs
@@ -56,4 +60,28 @@ fun Activity.applyWindowBackground(prefs: Prefs) {
         window.setBackgroundDrawable(ColorDrawable(SolidColors.colors[solidColorIndex(this, prefs)]))
         window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
     }
+}
+
+/** The typography choices, in Prefs.fontChoice order. */
+object FontChoice {
+    val labels = listOf(R.string.font_space_grotesk, R.string.font_system, R.string.font_serif, R.string.font_mono, R.string.font_light)
+    val overlays = listOf(0, R.style.FontSystemOverlay, R.style.FontSerifOverlay, R.style.FontMonoOverlay, R.style.FontLightOverlay)
+
+    /** A preview typeface for the picker. */
+    fun typeface(context: Context, choice: Int): Typeface? = when (choice) {
+        1 -> Typeface.SANS_SERIF
+        2 -> Typeface.SERIF
+        3 -> Typeface.MONOSPACE
+        4 -> Typeface.create("sans-serif-light", Typeface.NORMAL)
+        else -> ResourcesCompat.getFont(context, R.font.space_grotesk)
+    }
+}
+
+/** The font the current theme uses for text. For code that draws text itself (custom views). */
+fun Context.mainTypeface(bold: Boolean = false): Typeface? {
+    val value = TypedValue()
+    if (!theme.resolveAttribute(R.attr.mainFontFamily, value, true)) return null
+    val base = if (value.resourceId != 0) ResourcesCompat.getFont(this, value.resourceId)
+    else value.string?.let { Typeface.create(it.toString(), Typeface.NORMAL) }
+    return if (bold && base != null) Typeface.create(base, Typeface.BOLD) else base
 }

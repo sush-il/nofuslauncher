@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -21,7 +22,8 @@
             android:layout_gravity="start|center_vertical"
             android:layout_marginEnd="48dp"
             android:includeFontPadding="false"
-            android:textColor="?attr/primaryColor"
+            android:textColor="@color/textOnSurface"
+            android:textStyle="bold"
             tools:text="@string/app_name" />
 
         <ImageView
@@ -35,7 +37,8 @@
             android:focusable="true"
             android:paddingHorizontal="8dp"
             android:paddingVertical="6dp"
-            android:src="@drawable/ic_close" />
+            android:src="@drawable/ic_close"
+            app:tint="@color/textOnSurface" />
     </FrameLayout>
 
     <TextView
@@ -48,7 +51,7 @@
         android:includeFontPadding="false"
         android:lineSpacingExtra="2dp"
         android:paddingEnd="8dp"
-        android:textColor="?attr/primaryColor"
+        android:textColor="@color/textOnSurfaceMuted"
         android:visibility="gone"
         tools:ignore="RtlSymmetry"
         tools:text="@string/rate_us_message"
@@ -77,6 +80,7 @@
             android:includeFontPadding="false"
             android:paddingVertical="8dp"
             android:paddingEnd="8dp"
+            android:textColor="@color/textOnSurfaceMuted"
             android:visibility="gone"
             tools:ignore="RtlSymmetry"
             tools:text="@string/not_working"
@@ -95,8 +99,11 @@
             android:background="?attr/selectableItemBackground"
             android:focusable="true"
             android:includeFontPadding="false"
+            android:letterSpacing="0.1"
             android:padding="8dp"
-            android:textSize="18sp"
+            android:textAllCaps="true"
+            android:textColor="@color/textOnSurface"
+            android:textSize="16sp"
             tools:text="@string/okay" />
     </LinearLayout>
 

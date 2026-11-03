@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:buttonTint="@color/switch_thumb"
-    android:fontFamily="@font/space_grotesk"
+    android:fontFamily="?attr/mainFontFamily"
     android:paddingHorizontal="12dp"
     android:paddingVertical="10dp"
     android:textColor="@color/textOnSurface"

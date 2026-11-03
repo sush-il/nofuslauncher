@@ -283,4 +283,13 @@
     <string name="slot_empty">Empty</string>
     <string name="added_to_home">Added to home</string>
     <string name="screen_time_unavailable">No screen time app found</string>
+    <!-- Typography -->
+    <string name="typography_title">Typography</string>
+    <string name="typography_sub">Choose your global app font</string>
+    <string name="font_space_grotesk">Space Grotesk</string>
+    <string name="font_system">System Sans</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_mono">Monospace</string>
+    <string name="font_light">Light Sans</string>
+    <string name="font_selected">Selected</string>
 </resources>

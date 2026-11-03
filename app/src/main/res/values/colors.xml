@@ -28,4 +28,14 @@
     <color name="blackInverseTrans80">#CCFFFFFF</color>
     <color name="blackInverseTrans90">#E6FFFFFF</color>
 
+    <!-- Design tokens: settings surfaces (dark, OLED-friendly) -->
+    <color name="surfaceBase">#000000</color>
+    <color name="surfaceBar">#111111</color>
+    <color name="surfaceCard">#1C1C1E</color>
+    <color name="surfaceIconBubble">#2C2C2E</color>
+    <color name="surfaceDivider">#000000</color>
+    <color name="textOnSurface">#FFFFFF</color>
+    <color name="textOnSurfaceMuted">#9A9A9F</color>
+    <color name="textSectionHeader">#8E8E93</color>
+
 </resources>

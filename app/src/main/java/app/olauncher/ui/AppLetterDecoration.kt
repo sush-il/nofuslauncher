@@ -41,8 +41,11 @@ class AppLetterDecoration(
         val app = adapter.appFilteredList.getOrNull(position) ?: return null
         if (app is AppModel.FolderRow) return "FOLDERS"
         if (app is AppModel.PrivateSpaceHeader || app.appLabel.isBlank()) return null
-        val first = app.appLabel.trim().first()
-        return if (first.isLetter()) first.uppercaseChar().toString() else "#"
+        // Only A-Z and "#": accents are dropped (É -> E) and any other script goes under "#",
+        // so the strip never shows look-alike letters such as a Cyrillic or Greek M.
+        val base = java.text.Normalizer.normalize(app.appLabel.trim().take(1), java.text.Normalizer.Form.NFD)
+            .firstOrNull()?.uppercaseChar()
+        return if (base != null && base in 'A'..'Z') base.toString() else "#"
     }
 
     private fun isGroupStart(position: Int): Boolean {

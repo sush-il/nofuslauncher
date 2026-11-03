@@ -26,13 +26,15 @@ class AlphabetRailView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private val density = resources.displayMetrics.density
-    private val itemHeight = 19 * density
+    private val itemHeight = 22 * density
+    // Room above the first and below the last letter, so the popped circle is never cut off at the edge
+    private val edge = 18 * density
     private val restX get() = width - 18 * density // where letters sit when nothing is touched
     private val maxBulge = 30 * density
 
     private val letterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        textSize = 12 * density
+        textSize = 13 * density
         typeface = context.mainTypeface(bold = true)
     }
     private val circlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -68,7 +70,7 @@ class AlphabetRailView @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension((64 * density).toInt(), (letters.size * itemHeight).toInt())
+        setMeasuredDimension((64 * density).toInt(), (letters.size * itemHeight + 2 * edge).toInt())
     }
 
     private fun engage(to: Float) {
@@ -84,7 +86,7 @@ class AlphabetRailView @JvmOverloads constructor(
         val onCircle = context.themeColor(R.attr.surfaceBase)
         val baseline = -(letterPaint.ascent() + letterPaint.descent()) / 2f
         letters.forEachIndexed { i, letter ->
-            val y = itemHeight * i + itemHeight / 2f
+            val y = edge + itemHeight * i + itemHeight / 2f
             // How close this letter is to the finger: 1 right under it, fading to 0 about 2.5 letters away
             val distance = if (touchY < 0) 99f else abs(touchY - y) / itemHeight
             val influence = exp(-(distance * distance) / 3.2f) * engaged
@@ -94,10 +96,10 @@ class AlphabetRailView @JvmOverloads constructor(
             val isSelected = i == selected && engaged > 0f
             if (isSelected) {
                 circlePaint.color = textColor
-                canvas.drawCircle(x, y, 15 * density * pop * engaged.coerceAtLeast(0.2f), circlePaint)
+                canvas.drawCircle(x, y, 16 * density * pop * engaged.coerceAtLeast(0.2f), circlePaint)
             }
             letterPaint.color = if (isSelected) onCircle else textColor
-            letterPaint.alpha = if (isSelected) 255 else (150 + 105 * influence).toInt()
+            letterPaint.alpha = if (isSelected) 255 else (215 + 40 * influence).toInt()
             canvas.save()
             canvas.scale(scale, scale, x, y)
             canvas.drawText(letter, x, y + baseline, letterPaint)
@@ -111,7 +113,7 @@ class AlphabetRailView @JvmOverloads constructor(
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 parent.requestDisallowInterceptTouchEvent(true)
                 touchY = event.y.coerceIn(0f, height.toFloat())
-                val index = (touchY / itemHeight).toInt().coerceIn(0, letters.size - 1)
+                val index = ((touchY - edge) / itemHeight).toInt().coerceIn(0, letters.size - 1)
                 if (event.actionMasked == MotionEvent.ACTION_DOWN) engage(1f)
                 if (index != selected) {
                     selected = index

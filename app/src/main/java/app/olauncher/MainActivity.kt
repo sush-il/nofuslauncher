@@ -24,6 +24,7 @@ import androidx.navigation.findNavController
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.ActivityMainBinding
+import app.olauncher.data.HomeDefaults
 import app.olauncher.helper.FontChoice
 import app.olauncher.helper.ThemeTransition
 import app.olauncher.helper.applyWindowBackground
@@ -107,6 +108,7 @@ class MainActivity : AppCompatActivity() {
             prefs.firstOpen = false
             prefs.firstOpenTime = System.currentTimeMillis()
             viewModel.setDefaultClockApp()
+            HomeDefaults.apply(this, prefs)
             viewModel.resetLauncherLiveData.call()
         }
 

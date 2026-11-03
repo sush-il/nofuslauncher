@@ -340,4 +340,18 @@
         android:maxLines="1"
         android:text="@string/set_as_default_launcher_u"
         android:visibility="gone" />
+
+    <!-- Shown only while no home app is set -->
+    <TextView
+        android:id="@+id/homeEmptyHint"
+        style="@style/TextSmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:alpha="0.7"
+        android:gravity="center"
+        android:lineSpacingExtra="6dp"
+        android:paddingHorizontal="48dp"
+        android:text="@string/home_empty_hint"
+        android:visibility="gone" />
 </FrameLayout>

@@ -341,4 +341,5 @@
     <string name="transparent_drawer_sub">Let the wallpaper show behind the app list.</string>
     <string name="sheet_remove_from_home">Remove from home</string>
     <string name="sheet_change_app">Change app</string>
+    <string name="home_empty_hint">Swipe up to see all your apps.\nLong press one to add it to home.</string>
 </resources>

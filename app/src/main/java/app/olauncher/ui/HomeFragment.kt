@@ -470,6 +470,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     /** Bullet dot before each home app, and today's time on the opposite side from the alignment. */
     private fun refreshHomeAppDecor() {
         val ctx = context ?: return
+        // No "App" placeholder rows: only slots that hold an app are shown. With none at all, a short hint instead.
+        var anyApp = false
+        homeAppViews().forEach { if (it.text.isNullOrEmpty()) it.visibility = View.GONE else anyApp = true }
+        binding.homeEmptyHint.isVisible = !anyApp
         val usageOn = prefs.showAppUsage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
                 ctx.appUsagePermissionGranted()
         if (usageOn) viewModel.getTodaysAppUsage()

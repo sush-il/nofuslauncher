@@ -64,6 +64,14 @@ fun Context.showToast(stringResource: Int, duration: Int = Toast.LENGTH_SHORT) {
     Toast.makeText(this, getString(stringResource), duration).show()
 }
 
+/** Applies the "Google apps" and "System apps" visibility switches. */
+private fun isShownInDrawer(info: android.content.pm.ApplicationInfo, prefs: Prefs): Boolean {
+    if (!prefs.showGoogleApps && info.packageName.startsWith("com.google.")) return false
+    val isSystem = info.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0
+    if (!prefs.showSystemApps && isSystem && info.flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP == 0) return false
+    return true
+}
+
 suspend fun getAppsList(
     context: Context,
     prefs: Prefs,
@@ -107,7 +115,7 @@ suspend fun getAppsList(
                         // This launcher is listed like any other app (opening it shows its settings)
                         if (hiddenApps.contains(app.applicationInfo.packageName + "|" + profile.toString())) {
                             if (includeHiddenApps) appList.add(appModel)
-                        } else if (includeRegularApps) {
+                        } else if (includeRegularApps && isShownInDrawer(app.applicationInfo, prefs)) {
                             appList.add(appModel)
                         }
                     } catch (e: Exception) {

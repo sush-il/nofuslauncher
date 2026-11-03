@@ -32,6 +32,7 @@ import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
+import app.olauncher.helper.DrawerTransition
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
@@ -307,7 +308,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun populateScreenTime() {
-        if (requireContext().appUsagePermissionGranted().not()) return
+        if (!prefs.showTotalScreenTime || requireContext().appUsagePermissionGranted().not()) {
+            binding.tvScreenTime.visibility = View.GONE
+            return
+        }
 
         viewModel.getTodaysScreenTime()
         binding.tvScreenTime.visibility = View.VISIBLE
@@ -596,7 +600,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 bundleOf(
                     Constants.Key.FLAG to flag,
                     Constants.Key.RENAME to rename
-                )
+                ),
+                DrawerTransition.navOptions(prefs)
             )
         } catch (e: Exception) {
             findNavController().navigate(

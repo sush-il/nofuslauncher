@@ -87,6 +87,15 @@
                     app:rowTitle="@string/app_usage_title" />
 
                 <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowTotalTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_clock"
+                    app:rowSubtitle="@string/total_screen_time_sub"
+                    app:rowTitle="@string/total_screen_time_title" />
+
+                <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowStatusBar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

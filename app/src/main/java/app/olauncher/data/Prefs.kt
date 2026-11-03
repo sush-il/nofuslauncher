@@ -47,6 +47,12 @@ class Prefs(context: Context) {
     private val DOT_MATRIX_CLOCK = "DOT_MATRIX_CLOCK"
     private val SHOW_APP_USAGE = "SHOW_APP_USAGE"
     private val FOLDERS = "FOLDERS"
+    private val SHOW_AZ_STRIP = "SHOW_AZ_STRIP"
+    private val STRIP_ON_LEFT = "STRIP_ON_LEFT"
+    private val SHOW_GOOGLE_APPS = "SHOW_GOOGLE_APPS"
+    private val SHOW_SYSTEM_APPS = "SHOW_SYSTEM_APPS"
+    private val DRAWER_TRANSITION = "DRAWER_TRANSITION"
+    private val SHOW_TOTAL_SCREEN_TIME = "SHOW_TOTAL_SCREEN_TIME"
     private val FONT_CHOICE = "FONT_CHOICE"
     private val SYSTEM_WALLPAPER = "SYSTEM_WALLPAPER"
     private val THEME_CHOICE = "THEME_CHOICE"
@@ -257,6 +263,32 @@ class Prefs(context: Context) {
     var fontChoice: Int
         get() = prefs.getInt(FONT_CHOICE, 0)
         set(value) = prefs.edit { putInt(FONT_CHOICE, value) }
+
+    var showAzStrip: Boolean
+        get() = prefs.getBoolean(SHOW_AZ_STRIP, true)
+        set(value) = prefs.edit { putBoolean(SHOW_AZ_STRIP, value) }
+
+    var stripOnLeft: Boolean
+        get() = prefs.getBoolean(STRIP_ON_LEFT, false)
+        set(value) = prefs.edit { putBoolean(STRIP_ON_LEFT, value) }
+
+    var showGoogleApps: Boolean
+        get() = prefs.getBoolean(SHOW_GOOGLE_APPS, true)
+        set(value) = prefs.edit { putBoolean(SHOW_GOOGLE_APPS, value) }
+
+    var showSystemApps: Boolean
+        get() = prefs.getBoolean(SHOW_SYSTEM_APPS, true)
+        set(value) = prefs.edit { putBoolean(SHOW_SYSTEM_APPS, value) }
+
+    /** How the drawer opens: 0 instant, 1 fade, 2 slide. */
+    var drawerTransition: Int
+        get() = prefs.getInt(DRAWER_TRANSITION, 0)
+        set(value) = prefs.edit { putInt(DRAWER_TRANSITION, value) }
+
+    /** Total screen time for today, top right of home. */
+    var showTotalScreenTime: Boolean
+        get() = prefs.getBoolean(SHOW_TOTAL_SCREEN_TIME, false)
+        set(value) = prefs.edit { putBoolean(SHOW_TOTAL_SCREEN_TIME, value) }
 
     var folders: List<AppFolder>
         get() = try {

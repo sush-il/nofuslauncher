@@ -73,7 +73,17 @@ class HomeSettingsFragment : BaseFragment() {
             viewModel.refreshHome(false)
         }
         // Per-app time needs "usage access", which exists from Android 10 on.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) binding.rowAppUsage.visibility = View.GONE
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            binding.rowAppUsage.visibility = View.GONE
+            binding.rowTotalTime.visibility = View.GONE
+        }
+        binding.rowTotalTime.isChecked = prefs.showTotalScreenTime
+        binding.rowTotalTime.setOnCheckedChangeListener { on ->
+            prefs.showTotalScreenTime = on
+            if (on && !requireContext().appUsagePermissionGranted())
+                viewModel.showDialog.postValue(Constants.Dialog.DIGITAL_WELLBEING) // asks for usage access
+            viewModel.refreshHome(false)
+        }
         binding.rowAppUsage.isChecked = prefs.showAppUsage
         binding.rowAppUsage.setOnCheckedChangeListener { on ->
             prefs.showAppUsage = on

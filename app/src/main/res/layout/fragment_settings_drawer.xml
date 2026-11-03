@@ -82,6 +82,48 @@
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_nav_align"
                     app:rowTitle="@string/drawer_align_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowStrip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_apps"
+                    app:rowSubtitle="@string/strip_sub"
+                    app:rowTitle="@string/strip_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowStripSide"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_align"
+                    app:rowTitle="@string/strip_side_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowGoogleApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_apps"
+                    app:rowSubtitle="@string/google_apps_sub"
+                    app:rowTitle="@string/google_apps_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowSystemApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_apps"
+                    app:rowSubtitle="@string/system_apps_sub"
+                    app:rowTitle="@string/system_apps_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowTransition"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_gesture"
+                    app:rowTitle="@string/transition_title" />
+
             </LinearLayout>
 
         </LinearLayout>

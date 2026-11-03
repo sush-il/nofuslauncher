@@ -31,6 +31,7 @@ import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentAppDrawerBinding
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.deletePinnedShortcut
+import app.olauncher.helper.dpToPx
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isEinkDisplay
 import app.olauncher.helper.isSystemAnimationsDisabled
@@ -409,6 +410,7 @@ class AppDrawerFragment : BaseFragment() {
         binding.alphabetRail.onLetterSelected = { letter ->
             letterPositions[letter]?.let { linearLayoutManager.scrollToPositionWithOffset(it, 0) }
         }
+        applyStripSettings()
         binding.drawerSettings.visibility = if (flag == Constants.FLAG_LAUNCH_APP) View.VISIBLE else View.GONE
         if (folderName != null) {
             // In a folder the corner icon edits the folder instead (add or remove apps, rename).
@@ -422,6 +424,18 @@ class AppDrawerFragment : BaseFragment() {
         } else binding.drawerSettings.setOnClickListener {
             findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
         }
+    }
+
+    // A-Z strip: on or off, and which side. The list leaves room on that side.
+    private fun applyStripSettings() {
+        val container = binding.railContainer
+        val room = if (prefs.showAzStrip) 40.dpToPx() else 0
+        val onLeft = prefs.stripOnLeft
+        container.visibility = if (prefs.showAzStrip) View.VISIBLE else View.GONE
+        (container.layoutParams as android.widget.FrameLayout.LayoutParams).gravity =
+            if (onLeft) Gravity.START else Gravity.END
+        val list = binding.recyclerView
+        list.setPaddingRelative(if (onLeft) room else 0, list.paddingTop, if (onLeft) 0 else room, list.paddingBottom)
     }
 
     private fun refreshRail() {

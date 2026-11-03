@@ -292,4 +292,19 @@
     <string name="font_mono">Monospace</string>
     <string name="font_light">Light Sans</string>
     <string name="font_selected">Selected</string>
+    <string name="strip_title">A-Z Strip</string>
+    <string name="strip_sub">Jump to a letter from the edge of the drawer.</string>
+    <string name="strip_side_title">Strip Position</string>
+    <string name="side_left">Left</string>
+    <string name="side_right">Right</string>
+    <string name="google_apps_title">Google Apps</string>
+    <string name="google_apps_sub">Show Google apps in the drawer.</string>
+    <string name="system_apps_title">System Apps</string>
+    <string name="system_apps_sub">Show built-in apps in the drawer.</string>
+    <string name="transition_title">Transition Style</string>
+    <string name="transition_instant">Instant</string>
+    <string name="transition_fade">Fade</string>
+    <string name="transition_slide">Slide</string>
+    <string name="total_screen_time_title">Screen Time</string>
+    <string name="total_screen_time_sub">Show today\'s total on the home screen.</string>
 </resources>

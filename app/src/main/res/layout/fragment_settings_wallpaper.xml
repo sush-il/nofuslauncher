@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surfaceBase"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/bar"
+        layout="@layout/include_settings_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="48dp">
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:layout_marginTop="8dp"
+                android:text="@string/section_main_source" />
+
+            <LinearLayout style="@style/SettingsGroup">
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowSystemWallpaper"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_wallpaper"
+                    app:rowSubtitle="@string/system_wallpaper_sub"
+                    app:rowTitle="@string/system_wallpaper_title" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:layout_marginTop="8dp"
+                android:text="@string/section_immersion" />
+
+            <LinearLayout style="@style/SettingsGroup">
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowImmersive"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_theme"
+                    app:rowSubtitle="@string/immersive_sub"
+                    app:rowTitle="@string/immersive_title" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

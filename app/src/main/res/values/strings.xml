@@ -257,4 +257,15 @@
     <string name="folder_added">Added to %1$s</string>
     <string name="folder_removed">Removed from %1$s</string>
     <string name="hidden_apps_hint">App hidden. Find it in Settings → App Drawer → Hidden Apps.</string>
+    <!-- Wallpaper and quick settings -->
+    <string name="section_main_source">Main Source</string>
+    <string name="section_immersion">Immersion</string>
+    <string name="system_wallpaper_title">System Wallpaper</string>
+    <string name="system_wallpaper_sub">Use solid theme colors when disabled</string>
+    <string name="immersive_title">Immersive Color</string>
+    <string name="immersive_sub">Seamless recents transition.</string>
+    <string name="quick_settings_title">Quick Settings</string>
+    <string name="quick_home">Home</string>
+    <string name="quick_drawer">Drawer</string>
+    <string name="quick_settings_tile">Settings</string>
 </resources>

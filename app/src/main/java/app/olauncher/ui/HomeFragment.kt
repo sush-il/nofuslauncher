@@ -718,8 +718,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             override fun onLongClick() {
                 super.onLongClick()
                 try {
-                    findNavController().navigate(R.id.action_mainFragment_to_settingsFragment)
                     viewModel.firstOpen(false)
+                    QuickSettingsDialog(requireActivity(), prefs) { findNavController().navigate(it) }.show()
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }

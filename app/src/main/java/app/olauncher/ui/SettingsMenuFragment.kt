@@ -8,7 +8,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import app.olauncher.MainViewModel
 import app.olauncher.R
+import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentSettingsMenuBinding
+import app.olauncher.helper.applyThemeChoice
 import app.olauncher.helper.showToast
 
 /** Root of settings: a list of rows, each opening a sub page. */
@@ -45,11 +47,19 @@ class SettingsMenuFragment : BaseFragment() {
         binding.rowDrawer.setOnClickListener {
             findNavController().navigate(R.id.action_settingsMenu_to_drawerSettings)
         }
+        binding.rowWallpaper.setOnClickListener { findNavController().navigate(R.id.wallpaperSettingsFragment) }
+
+        val prefs = Prefs(requireContext())
+        binding.rowTheme.setTrailing(ThemeCirclesView(requireContext()).apply {
+            options = ThemeCirclesView.themeOptions()
+            selected = prefs.themeChoice
+            onSelected = { applyThemeChoice(requireActivity(), prefs, it) }
+        })
         // Temporary: long press the title to reach options that have not moved to a new page yet.
         binding.title.setOnLongClickListener { openLegacySettings(); true }
         listOf(
-            binding.rowWallpaper, binding.rowLanguage,
-            binding.rowTheme, binding.rowTransparency, binding.rowBackup,
+            binding.rowLanguage,
+            binding.rowTransparency, binding.rowBackup,
         ).forEach { row -> row.setOnClickListener { requireContext().showToast(getString(R.string.coming_soon)) } }
     }
 

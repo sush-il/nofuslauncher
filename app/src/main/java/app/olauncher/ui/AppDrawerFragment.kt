@@ -86,6 +86,8 @@ class AppDrawerFragment : BaseFragment() {
             folderName = it.getString(Constants.Key.FOLDER_NAME)
         }
 
+        // The shaded drawer background is only for readability over a wallpaper.
+        if (!prefs.systemWallpaper) binding.root.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         initViews()
         initSearch()
         initAdapter()

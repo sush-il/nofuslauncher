@@ -49,6 +49,13 @@ class SettingsRow @JvmOverloads constructor(
         }
     }
 
+    /** Replace the chevron/switch with your own view (e.g. color circles). */
+    fun setTrailing(view: View) {
+        chevron.visibility = View.GONE
+        switch.visibility = View.GONE
+        (findViewById<android.widget.FrameLayout>(R.id.rowTrailing)).addView(view)
+    }
+
     fun setTitle(text: CharSequence?) {
         title.text = text
     }

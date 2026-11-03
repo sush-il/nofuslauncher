@@ -47,6 +47,9 @@ class Prefs(context: Context) {
     private val DOT_MATRIX_CLOCK = "DOT_MATRIX_CLOCK"
     private val SHOW_APP_USAGE = "SHOW_APP_USAGE"
     private val FOLDERS = "FOLDERS"
+    private val SYSTEM_WALLPAPER = "SYSTEM_WALLPAPER"
+    private val THEME_CHOICE = "THEME_CHOICE"
+    private val SOLID_COLOR = "SOLID_COLOR"
     private val HOME_APP_DOTS = "HOME_APP_DOTS"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
@@ -233,6 +236,21 @@ class Prefs(context: Context) {
     var dotMatrixClock: Boolean
         get() = prefs.getBoolean(DOT_MATRIX_CLOCK, false)
         set(value) = prefs.edit { putBoolean(DOT_MATRIX_CLOCK, value) }
+
+    /** Show the phone's wallpaper behind the launcher. Off = a solid color. */
+    var systemWallpaper: Boolean
+        get() = prefs.getBoolean(SYSTEM_WALLPAPER, false)
+        set(value) = prefs.edit { putBoolean(SYSTEM_WALLPAPER, value) }
+
+    /** 0 auto, 1 black, 2 dark grey, 3 white. See ThemeHelper. */
+    var themeChoice: Int
+        get() = prefs.getInt(THEME_CHOICE, 1)
+        set(value) = prefs.edit { putInt(THEME_CHOICE, value) }
+
+    /** Solid background override: 0 black, 1 dark grey, 2 white, -1 follow the theme. */
+    var solidColor: Int
+        get() = prefs.getInt(SOLID_COLOR, -1)
+        set(value) = prefs.edit { putInt(SOLID_COLOR, value) }
 
     var folders: List<AppFolder>
         get() = try {

@@ -132,6 +132,12 @@
     </fragment>
 
     <fragment
+        android:id="@+id/wallpaperSettingsFragment"
+        android:name="app.olauncher.ui.WallpaperSettingsFragment"
+        android:label="WallpaperSettingsFragment"
+        tools:layout="@layout/fragment_settings_wallpaper" />
+
+    <fragment
         android:id="@+id/foldersSettingsFragment"
         android:name="app.olauncher.ui.FoldersSettingsFragment"
         android:label="FoldersSettingsFragment"

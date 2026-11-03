@@ -25,7 +25,9 @@ import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.ActivityMainBinding
 import app.olauncher.helper.FontChoice
+import app.olauncher.helper.ThemeTransition
 import app.olauncher.helper.applyWindowBackground
+import app.olauncher.helper.nightMode
 import app.olauncher.helper.getColorFromAttr
 import app.olauncher.helper.hasBeenDays
 import app.olauncher.helper.hasBeenHours
@@ -78,7 +80,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = Prefs(this)
         if (isEinkDisplay()) prefs.appTheme = AppCompatDelegate.MODE_NIGHT_NO
-        AppCompatDelegate.setDefaultNightMode(prefs.appTheme)
+        AppCompatDelegate.setDefaultNightMode(prefs.nightMode())
         super.onCreate(savedInstanceState)
         FontChoice.overlays.getOrNull(prefs.fontChoice)?.takeIf { it != 0 }?.let { theme.applyStyle(it, true) }
         if (prefs.boldFont) theme.applyStyle(R.style.BoldFontOverlay, true)
@@ -86,6 +88,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applyWindowBackground(prefs)
+        ThemeTransition.play(this)
 
         navController = this.findNavController(R.id.nav_host_fragment)
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
@@ -192,8 +195,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        AppCompatDelegate.setDefaultNightMode(prefs.appTheme)
-        if (prefs.dailyWallpaper && AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
+        AppCompatDelegate.setDefaultNightMode(prefs.nightMode())
+        if (prefs.dailyWallpaper && prefs.appTheme == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
             setPlainWallpaper()
             viewModel.setWallpaperWorker()
             recreate()

@@ -89,12 +89,8 @@ class FolderEditFragment : BaseFragment() {
         leave()
     }
 
-    // From a folder's own screen, go back to the main drawer: that folder may be renamed or gone.
     private fun leave() {
-        val nav = findNavController()
-        if (arguments?.getBoolean(Constants.Key.FROM_FOLDER_VIEW) == true)
-            nav.popBackStack(R.id.appListFragment, true)
-        else nav.popBackStack()
+        findNavController().popBackStack()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

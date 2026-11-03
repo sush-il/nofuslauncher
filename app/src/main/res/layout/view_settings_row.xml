@@ -3,23 +3,23 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <FrameLayout
-        android:layout_width="50dp"
-        android:layout_height="50dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:background="@drawable/bg_settings_icon_bubble">
 
         <ImageView
             android:id="@+id/rowIcon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
-            app:tint="@color/textOnSurfaceMuted" />
+            app:tint="?attr/textOnSurfaceMuted" />
     </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
+        android:layout_marginHorizontal="14dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -28,8 +28,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="?attr/mainFontFamily"
-            android:textColor="@color/textOnSurface"
-            android:textSize="19sp" />
+            android:textColor="?attr/textOnSurface"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/rowSubtitle"
@@ -37,8 +39,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFamily="?attr/mainFontFamily"
-            android:textColor="@color/textOnSurfaceMuted"
-            android:textSize="15sp" />
+            android:textColor="?attr/textOnSurfaceMuted"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textSize="13sp" />
     </LinearLayout>
 
     <FrameLayout
@@ -53,7 +57,7 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_chevron_right"
-            app:tint="@color/textOnSurfaceMuted" />
+            app:tint="?attr/textOnSurfaceMuted" />
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/rowSwitch"

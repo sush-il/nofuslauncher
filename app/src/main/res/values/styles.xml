@@ -43,6 +43,22 @@
         <item name="primaryShadeDarkColor">@color/blackInverseTrans25</item>
         <item name="dialogShadeColor">@color/blackInverseTrans50</item>
 
+        <item name="surfaceBase">@color/surfaceBaseLight</item>
+        <item name="surfaceBar">@color/surfaceBarLight</item>
+        <item name="surfaceCard">@color/surfaceCardLight</item>
+        <item name="surfaceIconBubble">@color/surfaceIconBubbleLight</item>
+        <item name="surfaceDivider">@color/surfaceDividerLight</item>
+        <item name="surfaceSheet">@color/surfaceSheetLight</item>
+        <item name="surfacePill">@color/surfacePillLight</item>
+        <item name="surfaceOutline">@color/surfaceOutlineLight</item>
+        <item name="surfaceTile">@color/surfaceTileLight</item>
+        <item name="textOnSurface">@color/textOnSurfaceLight</item>
+        <item name="textOnSurfaceMuted">@color/textOnSurfaceMutedLight</item>
+        <item name="textSectionHeader">@color/textSectionHeaderLight</item>
+        <item name="switchThumbOn">#FFFFFF</item>
+        <item name="switchThumbOff">#FFFFFF</item>
+        <item name="switchTrackOn">#3A3A3C</item>
+        <item name="switchTrackOff">#C7C7CC</item>
         <item name="mainFontFamily">@font/space_grotesk</item>
         <item name="mainTextStyle">normal</item>
 
@@ -86,7 +102,7 @@
         <item name="android:textSize">@dimen/text_large</item>
         <item name="android:textColor">?attr/primaryColor</item>
         <item name="android:editTextColor">?attr/primaryColor</item>
-        <item name="android:textColorHint">@color/textOnSurfaceMuted</item>
+        <item name="android:textColorHint">?attr/textOnSurfaceMuted</item>
         <item name="android:fontFamily">?attr/mainFontFamily</item>
         <item name="android:inputType">textCapSentences|textNoSuggestions</item>
         <item name="android:cursorVisible">false</item>
@@ -134,7 +150,7 @@
     </style>
 
     <style name="OlPopupMenuText" parent="TextAppearance.AppCompat.Widget.PopupMenu.Large">
-        <item name="android:textColor">@color/textOnSurface</item>
+        <item name="android:textColor">?attr/textOnSurface</item>
         <item name="android:fontFamily">?attr/mainFontFamily</item>
         <item name="android:textSize">@dimen/text_small</item>
         <item name="android:textStyle">bold</item>
@@ -182,13 +198,13 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">4dp</item>
-        <item name="android:layout_marginTop">28dp</item>
-        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
         <item name="android:fontFamily">?attr/mainFontFamily</item>
         <item name="android:letterSpacing">0.15</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:textColor">@color/textSectionHeader</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?attr/textSectionHeader</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
@@ -201,7 +217,7 @@
         <item name="android:gravity">center</item>
         <item name="android:letterSpacing">0.1</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:textColor">@color/textOnSurface</item>
+        <item name="android:textColor">?attr/textOnSurface</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
     </style>
@@ -217,11 +233,12 @@
     </style>
 
     <style name="QuickTileIcon">
-        <item name="android:layout_width">70dp</item>
-        <item name="android:layout_height">70dp</item>
+        <item name="android:layout_width">60dp</item>
+        <item name="android:layout_height">60dp</item>
         <item name="android:background">@drawable/bg_quick_tile</item>
         <item name="android:importantForAccessibility">no</item>
-        <item name="android:padding">23dp</item>
+        <item name="android:tint">?attr/textOnSurface</item>
+        <item name="android:padding">19dp</item>
     </style>
 
     <style name="QuickTileLabel">
@@ -231,7 +248,7 @@
         <item name="android:fontFamily">?attr/mainFontFamily</item>
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:textColor">@color/textOnSurfaceMuted</item>
+        <item name="android:textColor">?attr/textOnSurfaceMuted</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
     </style>

@@ -12,6 +12,7 @@
         android:drawablePadding="20dp"
         android:drawableTint="?attr/primaryColor"
         android:maxLines="1"
+        android:textSize="@dimen/text_drawer"
         android:paddingHorizontal="24dp"
         android:paddingVertical="@dimen/app_padding_vertical" />
 </FrameLayout>

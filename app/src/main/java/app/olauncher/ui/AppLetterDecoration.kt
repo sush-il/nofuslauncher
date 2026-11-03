@@ -7,6 +7,7 @@ import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import app.olauncher.R
 import app.olauncher.helper.mainTypeface
+import app.olauncher.helper.themeColor
 import app.olauncher.data.AppModel
 
 /**
@@ -23,8 +24,8 @@ class AppLetterDecoration(
     private val textStart = 24 * density
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = recyclerView.context.getColor(R.color.textSectionHeader)
-        textSize = 13 * density
+        color = recyclerView.context.themeColor(R.attr.textSectionHeader)
+        textSize = 12 * density
         letterSpacing = 0.1f
         typeface = recyclerView.context.mainTypeface(bold = true)
     }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<app.olauncher.ui.DragDismissLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -24,8 +24,8 @@
         android:letterSpacing="0.2"
         android:text="@string/quick_settings_title"
         android:textAllCaps="true"
-        android:textColor="@color/textOnSurface"
-        android:textSize="20sp"
+        android:textColor="?attr/textOnSurface"
+        android:textSize="16sp"
         android:textStyle="bold" />
 
     <LinearLayout
@@ -46,8 +46,8 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="?attr/mainFontFamily"
                 android:text="@string/settings_theme_title"
-                android:textColor="@color/textOnSurface"
-                android:textSize="17sp"
+                android:textColor="?attr/textOnSurface"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -55,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="?attr/mainFontFamily"
                 android:text="@string/settings_theme_sub"
-                android:textColor="@color/textOnSurfaceMuted"
+                android:textColor="?attr/textOnSurfaceMuted"
                 android:textSize="15sp" />
         </LinearLayout>
 
@@ -91,4 +91,4 @@
             <TextView style="@style/QuickTileLabel" android:text="@string/quick_settings_tile" />
         </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</app.olauncher.ui.DragDismissLayout>

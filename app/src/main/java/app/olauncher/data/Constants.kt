@@ -7,7 +7,6 @@ object Constants {
         const val RENAME = "rename"
         const val FOLDER_NAME = "folder_name"
         const val PRESELECT_APP = "preselect_app"
-        const val FROM_FOLDER_VIEW = "from_folder_view"
     }
 
     object Dialog {

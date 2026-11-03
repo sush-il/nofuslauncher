@@ -27,6 +27,7 @@ import app.olauncher.databinding.AdapterFolderRowBinding
 import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.formatAppTime
+import app.olauncher.helper.themeColor
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isSystemApp
 import app.olauncher.helper.showKeyboard
@@ -239,7 +240,7 @@ class AppDrawerAdapter(
                 title.append("  ").append(formatAppTime(totalMillis))
                 title.setSpan(RelativeSizeSpan(0.55f), start, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 title.setSpan(
-                    ForegroundColorSpan(root.context.getColor(R.color.textOnSurfaceMuted)),
+                    ForegroundColorSpan(root.context.themeColor(R.attr.textOnSurfaceMuted)),
                     start, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
             }
@@ -281,7 +282,7 @@ class AppDrawerAdapter(
                 title.append("  ").append(formatAppTime(usageMillis))
                 title.setSpan(RelativeSizeSpan(0.55f), start, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 title.setSpan(
-                    ForegroundColorSpan(root.context.getColor(R.color.textOnSurfaceMuted)),
+                    ForegroundColorSpan(root.context.themeColor(R.attr.textOnSurfaceMuted)),
                     start, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
             }

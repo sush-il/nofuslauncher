@@ -47,6 +47,11 @@ class AppActionsDialog(
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         val binding = DialogAppActionsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.onProgress = { window?.setDimAmount(0.55f * (1f - it)) }
+        binding.root.onDismiss = {
+            window?.setWindowAnimations(0) // already slid out by hand
+            dismiss()
+        }
 
         window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))

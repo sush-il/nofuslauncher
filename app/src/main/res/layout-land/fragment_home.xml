@@ -69,6 +69,12 @@
         android:gravity="center"
         android:padding="10dp"
         android:textSize="@dimen/date_size"
+        android:background="@drawable/bg_screen_time_pill"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/ic_timer"
+        android:drawableTint="?attr/primaryColor"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
         android:visibility="gone"
         tools:text="2h 11m"
         tools:visibility="visible" />
@@ -102,6 +108,8 @@
             <TextView
                 android:id="@+id/homeAppTime1"
                 style="@style/TextSmall"
+                android:alpha="0.6"
+                android:textSize="14sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"
@@ -128,6 +136,8 @@
             <TextView
                 android:id="@+id/homeAppTime2"
                 style="@style/TextSmall"
+                android:alpha="0.6"
+                android:textSize="14sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"
@@ -154,6 +164,8 @@
             <TextView
                 android:id="@+id/homeAppTime3"
                 style="@style/TextSmall"
+                android:alpha="0.6"
+                android:textSize="14sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"
@@ -180,6 +192,8 @@
             <TextView
                 android:id="@+id/homeAppTime4"
                 style="@style/TextSmall"
+                android:alpha="0.6"
+                android:textSize="14sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"
@@ -206,6 +220,8 @@
             <TextView
                 android:id="@+id/homeAppTime5"
                 style="@style/TextSmall"
+                android:alpha="0.6"
+                android:textSize="14sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"
@@ -232,6 +248,8 @@
             <TextView
                 android:id="@+id/homeAppTime6"
                 style="@style/TextSmall"
+                android:alpha="0.6"
+                android:textSize="14sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"
@@ -258,6 +276,8 @@
             <TextView
                 android:id="@+id/homeAppTime7"
                 style="@style/TextSmall"
+                android:alpha="0.6"
+                android:textSize="14sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"
@@ -284,6 +304,8 @@
             <TextView
                 android:id="@+id/homeAppTime8"
                 style="@style/TextSmall"
+                android:alpha="0.6"
+                android:textSize="14sp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|center_vertical"

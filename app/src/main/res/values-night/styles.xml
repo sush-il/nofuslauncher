@@ -43,6 +43,22 @@
         <item name="primaryShadeDarkColor">@color/whiteInverseTrans25</item>
         <item name="dialogShadeColor">@color/whiteInverseTrans50</item>
 
+        <item name="surfaceBase">@color/surfaceBase</item>
+        <item name="surfaceBar">@color/surfaceBar</item>
+        <item name="surfaceCard">@color/surfaceCard</item>
+        <item name="surfaceIconBubble">@color/surfaceIconBubble</item>
+        <item name="surfaceDivider">@color/surfaceDivider</item>
+        <item name="surfaceSheet">@color/surfaceSheet</item>
+        <item name="surfacePill">@color/surfacePill</item>
+        <item name="surfaceOutline">@color/surfaceOutline</item>
+        <item name="surfaceTile">@color/surfaceTile</item>
+        <item name="textOnSurface">@color/textOnSurface</item>
+        <item name="textOnSurfaceMuted">@color/textOnSurfaceMuted</item>
+        <item name="textSectionHeader">@color/textSectionHeader</item>
+        <item name="switchThumbOn">#FFFFFF</item>
+        <item name="switchThumbOff">#B0B0B0</item>
+        <item name="switchTrackOn">#8A8A8E</item>
+        <item name="switchTrackOff">#555558</item>
         <item name="mainFontFamily">@font/space_grotesk</item>
         <item name="mainTextStyle">normal</item>
 

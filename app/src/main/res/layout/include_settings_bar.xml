@@ -3,9 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/surfaceBar"
+    android:background="?attr/surfaceBar"
     android:paddingTop="40dp"
-    android:paddingBottom="24dp">
+    android:paddingBottom="14dp">
 
     <ImageView
         android:id="@+id/backButton"
@@ -16,7 +16,7 @@
         android:contentDescription="@string/settings_title"
         android:padding="12dp"
         android:src="@drawable/ic_arrow_back"
-        app:tint="@color/textOnSurface" />
+        app:tint="?attr/textOnSurface" />
 
     <TextView
         android:id="@+id/pageTitle"
@@ -26,7 +26,7 @@
         android:fontFamily="?attr/mainFontFamily"
         android:letterSpacing="0.2"
         android:textAllCaps="true"
-        android:textColor="@color/textSectionHeader"
-        android:textSize="18sp"
+        android:textColor="?attr/textSectionHeader"
+        android:textSize="15sp"
         android:textStyle="bold" />
 </FrameLayout>

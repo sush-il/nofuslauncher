@@ -333,7 +333,6 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             gravity = if (prefs.homeAlignment == Gravity.END) Gravity.START else Gravity.END
         }
         binding.tvScreenTime.layoutParams = params
-        binding.tvScreenTime.setPadding(10.dpToPx())
     }
 
     private fun populateHomeScreen(appCountUpdated: Boolean) {
@@ -468,7 +467,17 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         val timeGravity = (if (prefs.homeAlignment == Gravity.END) Gravity.START else Gravity.END) or Gravity.CENTER_VERTICAL
         val dot = if (prefs.homeAppDots) androidx.appcompat.content.res.AppCompatResources.getDrawable(ctx, R.drawable.ic_dot) else null
 
+        // Leave room on the side where the time sits, so a long name ends in "…" instead of running into it
+        val reserve = if (usageOn) 84.dpToPx() else 0
+        val timeOnLeft = prefs.homeAlignment == Gravity.END
+
         homeAppViews().forEachIndexed { index, appView ->
+            (appView.layoutParams as FrameLayout.LayoutParams).apply {
+                marginStart = if (timeOnLeft) reserve else 0
+                marginEnd = if (timeOnLeft) 0 else reserve
+            }
+            appView.maxLines = 1
+            appView.ellipsize = android.text.TextUtils.TruncateAt.END
             appView.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null)
             appView.compoundDrawablePadding = 12.dpToPx()
             appView.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(appView.currentTextColor)

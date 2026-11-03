@@ -5,7 +5,10 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.util.TypedValue
+import androidx.annotation.AttrRes
 import androidx.core.content.res.ResourcesCompat
 import app.olauncher.R
 import android.view.WindowManager
@@ -31,13 +34,20 @@ fun solidColorIndex(context: Context, prefs: Prefs): Int {
     return when (prefs.themeChoice) {
         ThemeChoice.GREY -> 1
         ThemeChoice.WHITE -> 2
-        ThemeChoice.AUTO -> if (context.isDarkThemeOn()) 0 else 2
+        ThemeChoice.AUTO -> if (systemIsDark()) 0 else 2
         else -> 0
     }
 }
 
 /** Picks a theme: sets light/dark mode, forgets any color override, and rebuilds the screen. */
-fun applyThemeChoice(activity: Activity, prefs: Prefs, choice: Int) {
+fun applyThemeChoice(
+    activity: Activity,
+    prefs: Prefs,
+    choice: Int,
+    originX: Float = activity.resources.displayMetrics.widthPixels / 2f,
+    originY: Float = activity.resources.displayMetrics.heightPixels / 2f,
+) {
+    ThemeTransition.capture(activity, originX, originY)
     prefs.themeChoice = choice
     prefs.solidColor = -1
     val mode = when (choice) {
@@ -46,8 +56,9 @@ fun applyThemeChoice(activity: Activity, prefs: Prefs, choice: Int) {
         else -> AppCompatDelegate.MODE_NIGHT_YES
     }
     prefs.appTheme = mode
-    val modeChanged = AppCompatDelegate.getDefaultNightMode() != mode
-    AppCompatDelegate.setDefaultNightMode(mode) // recreates the activity by itself when the mode changes
+    val effective = prefs.nightMode()
+    val modeChanged = AppCompatDelegate.getDefaultNightMode() != effective
+    AppCompatDelegate.setDefaultNightMode(effective) // recreates the activity by itself when the mode changes
     if (!modeChanged) activity.recreate()
 }
 
@@ -84,4 +95,23 @@ fun Context.mainTypeface(bold: Boolean = false): Typeface? {
     val base = if (value.resourceId != 0) ResourcesCompat.getFont(this, value.resourceId)
     else value.string?.let { Typeface.create(it.toString(), Typeface.NORMAL) }
     return if (bold && base != null) Typeface.create(base, Typeface.BOLD) else base
+}
+
+fun systemIsDark(): Boolean =
+    Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+/**
+ * The light/dark mode to apply. "Follow system" is turned into a plain yes/no here, because letting
+ * AppCompat resolve it left some screens in the wrong theme (dark text on a dark background).
+ */
+fun Prefs.nightMode(): Int =
+    if (appTheme == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        if (systemIsDark()) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+    else appTheme
+
+/** A color from the current theme, e.g. themeColor(R.attr.textOnSurface). For code that draws itself. */
+fun Context.themeColor(@AttrRes attr: Int): Int {
+    val value = TypedValue()
+    theme.resolveAttribute(attr, value, true)
+    return value.data
 }

@@ -6,5 +6,5 @@
     android:fontFamily="?attr/mainFontFamily"
     android:paddingHorizontal="12dp"
     android:paddingVertical="10dp"
-    android:textColor="@color/textOnSurface"
-    android:textSize="18sp" />
+    android:textColor="?attr/textOnSurface"
+    android:textSize="16sp" />

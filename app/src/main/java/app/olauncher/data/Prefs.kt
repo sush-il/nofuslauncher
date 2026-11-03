@@ -288,7 +288,7 @@ class Prefs(context: Context) {
 
     /** Total screen time for today, top right of home. */
     var showTotalScreenTime: Boolean
-        get() = prefs.getBoolean(SHOW_TOTAL_SCREEN_TIME, false)
+        get() = prefs.getBoolean(SHOW_TOTAL_SCREEN_TIME, true)
         set(value) = prefs.edit { putBoolean(SHOW_TOTAL_SCREEN_TIME, value) }
 
     var folders: List<AppFolder>

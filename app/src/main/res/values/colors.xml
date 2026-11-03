@@ -38,4 +38,22 @@
     <color name="textOnSurfaceMuted">#9A9A9F</color>
     <color name="textSectionHeader">#8E8E93</color>
 
+    <color name="surfaceSheet">#050505</color>
+    <color name="surfacePill">#0D0D0D</color>
+    <color name="surfaceOutline">#2C2C2E</color>
+    <color name="surfaceTile">#101010</color>
+
+    <!-- Light palette -->
+    <color name="surfaceBaseLight">#FFFFFF</color>
+    <color name="surfaceBarLight">#F4F4F6</color>
+    <color name="surfaceCardLight">#F2F2F7</color>
+    <color name="surfaceIconBubbleLight">#E3E3E8</color>
+    <color name="surfaceDividerLight">#FFFFFF</color>
+    <color name="surfaceSheetLight">#FFFFFF</color>
+    <color name="surfacePillLight">#F5F5F8</color>
+    <color name="surfaceOutlineLight">#D1D1D6</color>
+    <color name="surfaceTileLight">#F2F2F7</color>
+    <color name="textOnSurfaceLight">#111111</color>
+    <color name="textOnSurfaceMutedLight">#6C6C70</color>
+    <color name="textSectionHeaderLight">#6C6C70</color>
 </resources>

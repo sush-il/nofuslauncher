@@ -30,7 +30,7 @@ class SettingsRow @JvmOverloads constructor(
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        val pad = (20 * resources.displayMetrics.density).toInt()
+        val pad = (16 * resources.displayMetrics.density).toInt()
         setPadding(pad, pad, pad, pad)
         isClickable = true
         isFocusable = true
@@ -62,6 +62,11 @@ class SettingsRow @JvmOverloads constructor(
 
     /** Bold, uppercase title with no subtitle: used for action lists. */
     fun asAction(label: String) {
+        // Tighter rows so a sheet of actions stays short
+        val d = resources.displayMetrics.density
+        setPadding((16 * d).toInt(), (7 * d).toInt(), (16 * d).toInt(), (7 * d).toInt())
+        findViewById<View>(R.id.rowIcon).parent.let { (it as View).layoutParams.apply { width = (38 * d).toInt(); height = (38 * d).toInt() } }
+        title.textSize = 14f
         title.text = label.uppercase()
         title.setTypeface(title.typeface, android.graphics.Typeface.BOLD)
         setSubtitle(null)

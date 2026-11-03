@@ -185,7 +185,7 @@
     <string name="settings_drawer_title">App Drawer</string>
     <string name="settings_drawer_sub">Search &amp; Layout behavior.</string>
     <string name="settings_gestures_title">Gestures</string>
-    <string name="settings_gestures_sub">Swipe &amp; Double Tap actions.</string>
+    <string name="settings_gestures_sub">Swipe actions.</string>
     <string name="settings_wallpaper_title">Wallpaper</string>
     <string name="settings_wallpaper_sub">Background &amp; Immersion settings.</string>
     <string name="settings_language_title">Language</string>
@@ -305,7 +305,7 @@
     <string name="transition_instant">Instant</string>
     <string name="transition_fade">Fade</string>
     <string name="transition_slide">Slide</string>
-    <string name="total_screen_time_title">Screen Time</string>
+    <string name="total_screen_time_title">Screen Time Widget</string>
     <string name="total_screen_time_sub">Show today\'s total on the home screen.</string>
     <!-- Transparency and backup -->
     <string name="tp_tracking_title">No tracking</string>
@@ -328,4 +328,5 @@
     <string name="backup_failed">Could not save the backup</string>
     <string name="backup_restored">Backup restored</string>
     <string name="backup_invalid">That file is not a backup from this app</string>
+    <string name="folder_empty">No apps yet. Tap the pencil to add some.</string>
 </resources>

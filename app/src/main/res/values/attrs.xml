@@ -11,6 +11,23 @@
     <attr name="primaryShadeColor" format="color" />
     <attr name="dialogShadeColor" format="color" />
     <attr name="primaryShadeDarkColor" format="color" />
+    <!-- Surface tokens for the settings, sheets and drawer. Dark and light values live in the themes. -->
+    <attr name="surfaceBase" format="color" />
+    <attr name="surfaceBar" format="color" />
+    <attr name="surfaceCard" format="color" />
+    <attr name="surfaceIconBubble" format="color" />
+    <attr name="surfaceDivider" format="color" />
+    <attr name="surfaceSheet" format="color" />
+    <attr name="surfacePill" format="color" />
+    <attr name="surfaceOutline" format="color" />
+    <attr name="surfaceTile" format="color" />
+    <attr name="textOnSurface" format="color" />
+    <attr name="textOnSurfaceMuted" format="color" />
+    <attr name="textSectionHeader" format="color" />
+    <attr name="switchThumbOn" format="color" />
+    <attr name="switchThumbOff" format="color" />
+    <attr name="switchTrackOn" format="color" />
+    <attr name="switchTrackOff" format="color" />
     <attr name="mainFontFamily" format="reference|string" />
     <attr name="mainTextStyle" format="flags">
         <flag name="normal" value="0" />

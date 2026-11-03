@@ -59,7 +59,8 @@ class AppDrawerFragment : BaseFragment() {
     private var letterPositions: Map<String, Int> = emptyMap()
 
     private var flag = Constants.FLAG_LAUNCH_APP
-    private var folderName: String? = null
+    private var openFolder: String? = null
+    private var folderSheet: FolderSheetDialog? = null
     private var canRename = false
     private var sheet: AppActionsDialog? = null
     private var currentAppList: List<AppModel>? = null
@@ -86,7 +87,6 @@ class AppDrawerFragment : BaseFragment() {
         arguments?.let {
             flag = it.getInt(Constants.Key.FLAG, Constants.FLAG_LAUNCH_APP)
             canRename = it.getBoolean(Constants.Key.RENAME, false)
-            folderName = it.getString(Constants.Key.FOLDER_NAME)
         }
 
         // The shaded drawer background is only for readability over a wallpaper.
@@ -99,9 +99,7 @@ class AppDrawerFragment : BaseFragment() {
     }
 
     private fun initViews() {
-        if (folderName != null)
-            binding.search.queryHint = folderName
-        else if (flag == Constants.FLAG_HIDDEN_APPS)
+        if (flag == Constants.FLAG_HIDDEN_APPS)
             binding.search.queryHint = getString(R.string.hidden_apps)
         else if (flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_CALENDAR_APP)
             binding.search.queryHint = "Please select an app"
@@ -174,18 +172,7 @@ class AppDrawerFragment : BaseFragment() {
         adapter = AppDrawerAdapter(
             flag,
             prefs.appLabelAlignment,
-            appClickListener = { appModel ->
-                // Opening this launcher itself would just land on home, so show its settings instead
-                if (flag == Constants.FLAG_LAUNCH_APP && appModel.appPackage == BuildConfig.APPLICATION_ID) {
-                    findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
-                    return@AppDrawerAdapter
-                }
-                viewModel.selectedApp(appModel, flag)
-                if (flag == Constants.FLAG_LAUNCH_APP || flag == Constants.FLAG_HIDDEN_APPS)
-                    findNavController().popBackStack(R.id.mainFragment, false)
-                else
-                    closeDrawer()
-            },
+            appClickListener = { appModel -> onAppClicked(appModel) },
             appMenuListener = { appModel -> showAppMenu(appModel) },
             privateSpaceToggleListener = {
                 viewModel.togglePrivateSpaceLock()
@@ -194,12 +181,7 @@ class AppDrawerFragment : BaseFragment() {
                 viewModel.openPrivateSpaceSettings()
                 findNavController().popBackStack(R.id.mainFragment, false)
             },
-            folderClickListener = { folder ->
-                findNavController().navigate(
-                    R.id.action_appList_to_folder,
-                    bundleOf(Constants.Key.FOLDER_NAME to folder.name)
-                )
-            },
+            folderClickListener = { folder -> openFolderSheet(folder.name) },
         )
 
         linearLayoutManager = object : LinearLayoutManager(requireContext()) {
@@ -230,12 +212,60 @@ class AppDrawerFragment : BaseFragment() {
                 AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
     }
 
+    private fun onAppClicked(appModel: AppModel) {
+        // Opening this launcher itself would just land on home, so show its settings instead
+        if (flag == Constants.FLAG_LAUNCH_APP && appModel.appPackage == BuildConfig.APPLICATION_ID) {
+            folderSheet?.dismiss()
+            findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
+            return
+        }
+        folderSheet?.dismiss()
+        viewModel.selectedApp(appModel, flag)
+        if (flag == Constants.FLAG_LAUNCH_APP || flag == Constants.FLAG_HIDDEN_APPS)
+            findNavController().popBackStack(R.id.mainFragment, false)
+        else
+            closeDrawer()
+    }
+
+    // Tapping a folder: its apps slide up from the bottom.
+    private fun openFolderSheet(name: String) {
+        openFolder = name
+        folderSheet?.dismiss()
+        val sheet = FolderSheetDialog(
+            requireActivity(), name, appsInFolder(name),
+            usageOf = { app -> if (usageShown()) viewModel.appUsageToday.value?.get(app.appPackage) ?: 0L else null },
+            onApp = { onAppClicked(it) },
+            onAppLong = { showAppMenu(it) },
+            onEdit = {
+                folderSheet?.dismiss()
+                findNavController().navigate(
+                    R.id.action_appList_to_folderEdit,
+                    bundleOf(Constants.Key.FOLDER_NAME to name)
+                )
+            },
+        )
+        sheet.setOnDismissListener {
+            if (folderSheet === sheet) {
+                folderSheet = null
+                openFolder = null
+            }
+        }
+        folderSheet = sheet
+        sheet.show()
+    }
+
+    private fun appsInFolder(name: String): List<AppModel> {
+        val ids = prefs.folders.firstOrNull { it.name == name }?.apps ?: return emptyList()
+        return currentAppList.orEmpty().filter { AppFolder.appId(it.appPackage, it.user) in ids }
+            .sortedBy { it.appLabel.lowercase() }
+    }
+
     // Long press on an app: the bottom sheet with its actions.
     private fun showAppMenu(appModel: AppModel) {
         if (flag != Constants.FLAG_LAUNCH_APP && flag != Constants.FLAG_HIDDEN_APPS) return
         val ctx = requireContext()
         val isApp = appModel is AppModel.App
-        val inFolder = folderName != null
+        val inFolder = openFolder != null
         val launching = flag == Constants.FLAG_LAUNCH_APP
 
         val usage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && ctx.appUsagePermissionGranted())
@@ -363,7 +393,7 @@ class AppDrawerFragment : BaseFragment() {
     // Folder button: pick a folder to add the app to (a tick means it is already in it).
     private fun showFolderPicker(appModel: AppModel, anchor: View) {
         val id = AppFolder.appId(appModel.appPackage, appModel.user)
-        val current = folderName
+        val current = openFolder
         if (current != null) {
             // Inside a folder this button removes the app.
             updateFolder(current) { it - id }
@@ -396,6 +426,7 @@ class AppDrawerFragment : BaseFragment() {
     private fun updateFolder(name: String, change: (Set<String>) -> Set<String>) {
         prefs.folders = prefs.folders.map { if (it.name == name) it.copy(apps = change(it.apps)) else it }
         updateCombinedAppList()
+        folderSheet?.submit(appsInFolder(name))
     }
 
     // A-Z strip: jumps to the first app of a letter. The gear opens settings.
@@ -412,16 +443,7 @@ class AppDrawerFragment : BaseFragment() {
         }
         applyStripSettings()
         binding.drawerSettings.visibility = if (flag == Constants.FLAG_LAUNCH_APP) View.VISIBLE else View.GONE
-        if (folderName != null) {
-            // In a folder the corner icon edits the folder instead (add or remove apps, rename).
-            binding.drawerSettings.setImageResource(R.drawable.ic_edit)
-            binding.drawerSettings.setOnClickListener {
-                findNavController().navigate(
-                    R.id.action_appList_to_folderEdit,
-                    bundleOf(Constants.Key.FOLDER_NAME to folderName, Constants.Key.FROM_FOLDER_VIEW to true)
-                )
-            }
-        } else binding.drawerSettings.setOnClickListener {
+        binding.drawerSettings.setOnClickListener {
             findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
         }
     }
@@ -429,7 +451,7 @@ class AppDrawerFragment : BaseFragment() {
     // A-Z strip: on or off, and which side. The list leaves room on that side.
     private fun applyStripSettings() {
         val container = binding.railContainer
-        val room = if (prefs.showAzStrip) 40.dpToPx() else 0
+        val room = if (prefs.showAzStrip) 44.dpToPx() else 0
         val onLeft = prefs.stripOnLeft
         container.visibility = if (prefs.showAzStrip) View.VISIBLE else View.GONE
         (container.layoutParams as android.widget.FrameLayout.LayoutParams).gravity =
@@ -486,14 +508,6 @@ class AppDrawerFragment : BaseFragment() {
 
     private fun updateCombinedAppList() {
         val apps = currentAppList ?: return
-        val folder = folderName?.let { name -> prefs.folders.firstOrNull { it.name == name } }
-        if (folderName != null) {
-            // Folder view: only the apps in this folder (plus the empty bottom-padding row the adapter adds).
-            val inside = apps.filter { AppFolder.appId(it.appPackage, it.user) in (folder?.apps ?: emptySet()) }
-            adapter.setAppList(inside.toMutableList())
-            adapter.filter.filter(binding.search.query)
-            return
-        }
         val combined = apps.toMutableList()
         if (flag == Constants.FLAG_LAUNCH_APP)
             combined.addAll(0, prefs.folders.map { AppModel.FolderRow(it.name, it.apps) })
@@ -586,6 +600,8 @@ class AppDrawerFragment : BaseFragment() {
     }
 
     override fun onDestroyView() {
+        folderSheet?.dismiss()
+        folderSheet = null
         sheet?.dismiss()
         sheet = null
         super.onDestroyView()

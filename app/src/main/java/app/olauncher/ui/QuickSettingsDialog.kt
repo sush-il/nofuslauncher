@@ -24,6 +24,11 @@ class QuickSettingsDialog(
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         val binding = DialogQuickSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.root.onProgress = { window?.setDimAmount(0.55f * (1f - it)) }
+        binding.root.onDismiss = {
+            window?.setWindowAnimations(0) // already slid out by hand
+            dismiss()
+        }
 
         window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -37,8 +42,9 @@ class QuickSettingsDialog(
             options = ThemeCirclesView.themeOptions()
             selected = prefs.themeChoice
             onSelected = {
+                val (x, y) = centerOnScreen(it)
                 dismiss()
-                applyThemeChoice(activity, prefs, it)
+                applyThemeChoice(activity, prefs, it, x, y)
             }
         })
 

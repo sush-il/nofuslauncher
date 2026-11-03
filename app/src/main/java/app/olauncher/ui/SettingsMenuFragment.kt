@@ -50,9 +50,13 @@ class SettingsMenuFragment : BaseFragment() {
 
         val prefs = Prefs(requireContext())
         binding.rowTheme.setTrailing(ThemeCirclesView(requireContext()).apply {
+            compact = true
             options = ThemeCirclesView.themeOptions()
             selected = prefs.themeChoice
-            onSelected = { applyThemeChoice(requireActivity(), prefs, it) }
+            onSelected = {
+                val (x, y) = centerOnScreen(it)
+                applyThemeChoice(requireActivity(), prefs, it, x, y)
+            }
         })
         binding.rowTransparency.setOnClickListener {
             findNavController().navigate(R.id.action_settingsMenu_to_transparency)

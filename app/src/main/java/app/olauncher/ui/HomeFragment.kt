@@ -8,6 +8,7 @@ import android.content.res.Configuration
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.graphics.Typeface
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -18,6 +19,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
@@ -273,9 +275,12 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.clock.isVisible = Constants.DateTime.isTimeVisible(prefs.dateTimeVisibility)
         binding.date.isVisible = Constants.DateTime.isDateVisible(prefs.dateTimeVisibility)
 
-//        var dateText = SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(Date())
-        val dateFormat = SimpleDateFormat("EEE, d MMM", Locale.getDefault())
+        val dotMatrix = prefs.dotMatrixClock
+        applyClockStyle(dotMatrix)
+        // Dot-matrix look: "03 NOV // TUESDAY". Default look: "Tue, 3 Nov".
+        val dateFormat = SimpleDateFormat(if (dotMatrix) "dd MMM // EEEE" else "EEE, d MMM", Locale.getDefault())
         var dateText = dateFormat.format(Date())
+        if (dotMatrix) dateText = dateText.uppercase(Locale.getDefault())
 
         if (!prefs.showStatusBar) {
             val battery = (requireContext().getSystemService(Context.BATTERY_SERVICE) as BatteryManager)
@@ -284,6 +289,13 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 dateText = getString(R.string.day_battery, dateText, battery)
         }
         binding.date.text = dateText.replace(".,", ",")
+    }
+
+    private fun applyClockStyle(dotMatrix: Boolean) {
+        binding.clock.typeface =
+            if (dotMatrix) ResourcesCompat.getFont(requireContext(), R.font.dot_matrix)
+            else Typeface.create("sans-serif-light", Typeface.NORMAL)
+        binding.date.letterSpacing = if (dotMatrix) 0.12f else 0f
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)

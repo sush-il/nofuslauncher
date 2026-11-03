@@ -59,6 +59,11 @@ class HomeSettingsFragment : BaseFragment() {
             prefs.showStatusBar = on
             if (on) requireActivity().window.showStatusBar() else requireActivity().window.hideStatusBar()
         }
+        binding.rowDotMatrix.isChecked = prefs.dotMatrixClock
+        binding.rowDotMatrix.setOnCheckedChangeListener { on ->
+            prefs.dotMatrixClock = on
+            viewModel.toggleDateTime() // makes home redraw the clock and date
+        }
         binding.rowBold.isChecked = prefs.boldFont
         binding.rowBold.setOnCheckedChangeListener { on ->
             prefs.boldFont = on

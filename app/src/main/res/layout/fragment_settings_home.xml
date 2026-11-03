@@ -53,6 +53,15 @@
                     app:rowTitle="@string/clock_date_title" />
 
                 <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowDotMatrix"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_clock"
+                    app:rowSubtitle="@string/dot_matrix_sub"
+                    app:rowTitle="@string/dot_matrix_title" />
+
+                <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowAlignment"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

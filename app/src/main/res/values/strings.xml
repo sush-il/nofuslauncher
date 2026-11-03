@@ -213,4 +213,6 @@
     <string name="alignment_title">Alignment</string>
     <string name="status_bar_sub">Show the system status bar.</string>
     <string name="bold_font_sub">Use heavier text everywhere.</string>
+    <string name="dot_matrix_title">Dot-Matrix Clock</string>
+    <string name="dot_matrix_sub">Dotted clock and uppercase date.</string>
 </resources>

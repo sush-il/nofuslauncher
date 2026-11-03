@@ -282,9 +282,10 @@ class AppDrawerFragment : BaseFragment() {
 
         val actions = AppActions(
             // An app can only be on the home screen once: if it already is, the button removes it instead
-            addToHome = if (launching && onHomeSlot == 0) { _ -> showHomeSlotPicker(appModel) } else null,
+            addToHome = if (launching && onHomeSlot == 0) { _ -> addToHome(appModel) } else null,
             removeFromHome = if (launching && onHomeSlot != 0) ({
                 prefs.setHomeApp(onHomeSlot, "", "", "", "")
+                prefs.compactHomeApps()
                 viewModel.refreshHome(false)
                 requireContext().showToast(getString(R.string.removed_from_home))
             }) else null,
@@ -318,20 +319,19 @@ class AppDrawerFragment : BaseFragment() {
         sheet = AppActionsDialog(requireActivity(), appModel, usage, actions).also { it.show() }
     }
 
-    private fun showHomeSlotPicker(appModel: AppModel) {
-        val labels = (1..8).map { slot ->
-            val current = prefs.getAppName(slot).ifBlank { getString(R.string.slot_empty) }
-            "$slot   $current"
+    // "Add to home" puts the app at the end of the home list. Order is changed with "Rearrange apps".
+    private fun addToHome(appModel: AppModel) {
+        prefs.compactHomeApps()
+        val slot = prefs.readHomeSlots().size + 1
+        sheet?.dismiss()
+        if (slot > 8) {
+            requireContext().showToast(getString(R.string.home_full))
+            return
         }
-        ChoiceSheet(requireActivity(), getString(R.string.sheet_add_to_home), labels) { index ->
-            val slot = index + 1
-            viewModel.selectedApp(appModel, slot) // FLAG_SET_HOME_APP_n equals the slot number
-            val grew = slot > prefs.homeAppsNum
-            if (grew) prefs.homeAppsNum = slot
-            viewModel.refreshHome(grew)
-            requireContext().showToast(getString(R.string.added_to_home))
-            sheet?.dismiss()
-        }.show()
+        viewModel.selectedApp(appModel, slot) // FLAG_SET_HOME_APP_n equals the slot number
+        if (slot > prefs.homeAppsNum) prefs.homeAppsNum = slot
+        viewModel.refreshHome(true)
+        requireContext().showToast(getString(R.string.added_to_home))
     }
 
     private fun openScreenTimeApp() {

@@ -35,6 +35,7 @@ class AppActions(
     /** Home screen sheet only. */
     val removeFromHome: (() -> Unit)? = null,
     val changeApp: (() -> Unit)? = null,
+    val rearrange: (() -> Unit)? = null,
 )
 
 /** Bottom sheet shown when you long-press an app in the drawer. */
@@ -107,6 +108,7 @@ class AppActionsDialog(
         actions.addToHome?.let { f -> addRow(R.drawable.ic_nav_star, context.getString(R.string.sheet_add_to_home)) { f(it) } }
         actions.hide?.let { f -> addRow(R.drawable.ic_nav_eye_off, context.getString(actions.hideLabel), close(f)) }
         actions.folder?.let { f -> addRow(R.drawable.ic_nav_folder_add, context.getString(actions.folderLabel)) { f(it) } }
+        actions.rearrange?.let { f -> addRow(R.drawable.ic_nav_reorder, context.getString(R.string.sheet_rearrange), close(f)) }
         actions.screenTime?.let { f -> addRow(R.drawable.ic_nav_hourglass, context.getString(R.string.sheet_screen_time), close(f)) }
         actions.info?.let { f -> addRow(R.drawable.ic_nav_info, context.getString(R.string.sheet_app_info), close(f)) }
         actions.uninstall?.let { f -> addRow(R.drawable.ic_nav_trash, context.getString(actions.uninstallLabel), close(f)) }

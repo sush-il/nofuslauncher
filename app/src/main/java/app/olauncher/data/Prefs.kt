@@ -648,18 +648,44 @@ class Prefs(context: Context) {
         set(value) = prefs.edit { putBoolean(IS_SHORTCUT_SWIPE_RIGHT, value) }
 
     /** Set the app in a home slot (1-8). Pass empty strings to clear it. */
-    fun setHomeApp(slot: Int, name: String, appPackage: String, className: String, user: String) {
+    fun setHomeApp(
+        slot: Int, name: String, appPackage: String, className: String, user: String,
+        isShortcut: Boolean = false, shortcutId: String = "",
+    ) {
         when (slot) {
-            1 -> { appName1 = name; this.appPackage1 = appPackage; appActivityClassName1 = className; appUser1 = user; isShortcut1 = false; shortcutId1 = "" }
-            2 -> { appName2 = name; this.appPackage2 = appPackage; appActivityClassName2 = className; appUser2 = user; isShortcut2 = false; shortcutId2 = "" }
-            3 -> { appName3 = name; this.appPackage3 = appPackage; appActivityClassName3 = className; appUser3 = user; isShortcut3 = false; shortcutId3 = "" }
-            4 -> { appName4 = name; this.appPackage4 = appPackage; appActivityClassName4 = className; appUser4 = user; isShortcut4 = false; shortcutId4 = "" }
-            5 -> { appName5 = name; this.appPackage5 = appPackage; appActivityClassName5 = className; appUser5 = user; isShortcut5 = false; shortcutId5 = "" }
-            6 -> { appName6 = name; this.appPackage6 = appPackage; appActivityClassName6 = className; appUser6 = user; isShortcut6 = false; shortcutId6 = "" }
-            7 -> { appName7 = name; this.appPackage7 = appPackage; appActivityClassName7 = className; appUser7 = user; isShortcut7 = false; shortcutId7 = "" }
-            8 -> { appName8 = name; this.appPackage8 = appPackage; appActivityClassName8 = className; appUser8 = user; isShortcut8 = false; shortcutId8 = "" }
+            1 -> { appName1 = name; this.appPackage1 = appPackage; appActivityClassName1 = className; appUser1 = user; isShortcut1 = isShortcut; this.shortcutId1 = shortcutId }
+            2 -> { appName2 = name; this.appPackage2 = appPackage; appActivityClassName2 = className; appUser2 = user; isShortcut2 = isShortcut; this.shortcutId2 = shortcutId }
+            3 -> { appName3 = name; this.appPackage3 = appPackage; appActivityClassName3 = className; appUser3 = user; isShortcut3 = isShortcut; this.shortcutId3 = shortcutId }
+            4 -> { appName4 = name; this.appPackage4 = appPackage; appActivityClassName4 = className; appUser4 = user; isShortcut4 = isShortcut; this.shortcutId4 = shortcutId }
+            5 -> { appName5 = name; this.appPackage5 = appPackage; appActivityClassName5 = className; appUser5 = user; isShortcut5 = isShortcut; this.shortcutId5 = shortcutId }
+            6 -> { appName6 = name; this.appPackage6 = appPackage; appActivityClassName6 = className; appUser6 = user; isShortcut6 = isShortcut; this.shortcutId6 = shortcutId }
+            7 -> { appName7 = name; this.appPackage7 = appPackage; appActivityClassName7 = className; appUser7 = user; isShortcut7 = isShortcut; this.shortcutId7 = shortcutId }
+            8 -> { appName8 = name; this.appPackage8 = appPackage; appActivityClassName8 = className; appUser8 = user; isShortcut8 = isShortcut; this.shortcutId8 = shortcutId }
         }
     }
+
+    /** One app on the home screen, with everything needed to move it to another slot. */
+    data class HomeSlot(
+        val name: String, val appPackage: String, val className: String, val user: String,
+        val isShortcut: Boolean, val shortcutId: String,
+    )
+
+    /** The apps on the home screen in order, without the empty slots between them. */
+    fun readHomeSlots(): List<HomeSlot> = (1..8).map {
+        HomeSlot(getAppName(it), getAppPackage(it), getAppActivityClassName(it), getAppUser(it), getIsShortcut(it), getShortcutId(it))
+    }.filter { it.name.isNotEmpty() && it.appPackage.isNotEmpty() }
+
+    /** Save [slots] as slots 1, 2, 3... and clear the rest. */
+    fun writeHomeSlots(slots: List<HomeSlot>) {
+        for (i in 1..8) {
+            val slot = slots.getOrNull(i - 1)
+            if (slot != null) setHomeApp(i, slot.name, slot.appPackage, slot.className, slot.user, slot.isShortcut, slot.shortcutId)
+            else setHomeApp(i, "", "", "", "")
+        }
+    }
+
+    /** Close gaps left by removed apps, keeping the order. */
+    fun compactHomeApps() = writeHomeSlots(readHomeSlots())
 
     /** Custom names the user gave apps: package -> label. Stored under the package name itself. */
     fun renameLabels(): Map<String, String> =

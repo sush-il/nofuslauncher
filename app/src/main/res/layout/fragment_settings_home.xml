@@ -37,6 +37,14 @@
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_nav_star"
                     app:rowTitle="@string/home_apps_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowRearrange"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_reorder"
+                    app:rowSubtitle="@string/rearrange_sub"
+                    app:rowTitle="@string/sheet_rearrange" />
             </LinearLayout>
 
             <TextView

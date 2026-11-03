@@ -344,4 +344,10 @@
     <string name="home_empty_hint">Swipe up to see all your apps.\nLong press one to add it to home.</string>
     <string name="already_on_home">Already on your home screen</string>
     <string name="removed_from_home">Removed from home</string>
+    <string name="sheet_rearrange">Rearrange apps</string>
+    <string name="rearrange_title">Rearrange</string>
+    <string name="rearrange_sub">Drag your home apps into the order you want.</string>
+    <string name="rearrange_done">Done</string>
+    <string name="rearrange_empty">No apps on your home screen yet.</string>
+    <string name="home_full">Your home screen is full (8 apps)</string>
 </resources>

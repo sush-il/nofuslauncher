@@ -770,8 +770,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             },
             removeFromHome = {
                 prefs.setHomeApp(slot, "", "", "", "")
+                prefs.compactHomeApps()
                 viewModel.refreshHome(false)
             },
+            rearrange = { RearrangeDialog(requireActivity(), prefs) { viewModel.refreshHome(false) }.show() },
             changeApp = { showAppList(flag, true, true) },
         )
         if (usage != null) viewModel.getTodaysAppUsage()

@@ -601,6 +601,15 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     }
 
     private fun openSwipeLeftApp() {
+        // With the widget page on, swipe left opens it and the swipe left app is paused
+        if (prefs.widgetPageEnabled) {
+            try {
+                findNavController().navigate(R.id.action_main_to_widgets)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            return
+        }
         if (!prefs.swipeLeftEnabled) return
         launchAppOrShortcut(
             appName = prefs.appNameSwipeLeft,

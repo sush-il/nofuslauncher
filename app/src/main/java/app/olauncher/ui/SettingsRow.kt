@@ -79,6 +79,13 @@ class SettingsRow @JvmOverloads constructor(
         isFocusable = false
     }
 
+    /** Grey the row out and ignore taps, e.g. when another setting has taken over its job. */
+    fun setRowEnabled(enabled: Boolean) {
+        alpha = if (enabled) 1f else 0.4f
+        isClickable = enabled
+        switch.isEnabled = enabled
+    }
+
     fun setTitle(text: CharSequence?) {
         title.text = text
     }

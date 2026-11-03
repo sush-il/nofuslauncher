@@ -323,6 +323,11 @@ class MainActivity : AppCompatActivity() {
                     prefs.lockModeOn = true
             }
 
+            Constants.REQUEST_CODE_WIDGET_CONFIGURE -> {
+                val id = data?.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
+                viewModel.widgetConfigResult.postValue(Pair(resultCode, id))
+            }
+
             Constants.REQUEST_CODE_LAUNCHER_SELECTOR -> {
                 if (resultCode == Activity.RESULT_OK)
                     resetLauncherViaFakeActivity()

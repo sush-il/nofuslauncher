@@ -18,6 +18,13 @@
             app:popEnterAnim="@anim/slide_in_top"
             app:popExitAnim="@anim/fade_exit" />
         <action
+            android:id="@+id/action_main_to_widgets"
+            app:destination="@id/widgetsFragment"
+            app:enterAnim="@anim/widget_enter"
+            app:exitAnim="@anim/none"
+            app:popEnterAnim="@anim/none"
+            app:popExitAnim="@anim/widget_pop_exit" />
+        <action
             android:id="@+id/action_main_to_folderEdit"
             app:destination="@id/folderEditFragment"
             app:enterAnim="@anim/fade_enter"
@@ -151,6 +158,12 @@
             app:popEnterAnim="@anim/fade_enter"
             app:popExitAnim="@anim/fade_exit" />
     </fragment>
+
+    <fragment
+        android:id="@+id/widgetsFragment"
+        android:name="app.olauncher.ui.WidgetsFragment"
+        android:label="WidgetsFragment"
+        tools:layout="@layout/fragment_widgets" />
 
     <fragment
         android:id="@+id/wallpaperSettingsFragment"

@@ -43,6 +43,12 @@ class GesturesSettingsFragment : BaseFragment() {
         binding.rowSwipeDown.setOnCheckedChangeListener { prefs.swipeDownNotifications = it }
         binding.rowLongPress.setCheckedSilently(prefs.longPressGesture)
         binding.rowLongPress.setOnCheckedChangeListener { prefs.longPressGesture = it }
+        binding.rowWidgetPage.setCheckedSilently(prefs.widgetPageEnabled)
+        binding.rowWidgetPage.setOnCheckedChangeListener {
+            prefs.widgetPageEnabled = it
+            refreshSwipeLeftState()
+        }
+        refreshSwipeLeftState()
         binding.rowSwipeLeftApp.setOnClickListener {
             pickApp(prefs.swipeLeftEnabled, Constants.FLAG_SET_SWIPE_LEFT_APP)
         }
@@ -54,8 +60,18 @@ class GesturesSettingsFragment : BaseFragment() {
         viewModel.updateSwipeApps.observe(viewLifecycleOwner) { populateSwipeApps() }
     }
 
+    // With the widget page on, swipe left belongs to it: the swipe left rows wait (nothing is lost, they come back)
+    private fun refreshSwipeLeftState() {
+        val paused = prefs.widgetPageEnabled
+        binding.rowSwipeLeft.setRowEnabled(!paused)
+        binding.rowSwipeLeftApp.setRowEnabled(!paused)
+        populateSwipeApps()
+    }
+
     private fun populateSwipeApps() {
-        binding.rowSwipeLeftApp.setSubtitle(prefs.appNameSwipeLeft)
+        binding.rowSwipeLeftApp.setSubtitle(
+            if (prefs.widgetPageEnabled) getString(R.string.widget_paused) else prefs.appNameSwipeLeft
+        )
         binding.rowSwipeRightApp.setSubtitle(prefs.appNameSwipeRight)
     }
 

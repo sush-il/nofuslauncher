@@ -58,6 +58,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Today's foreground time in millis, per package. Used for the per-app time on home. */
     val appUsageToday = MutableLiveData<Map<String, Long>>()
+
+    /** Result of a widget's setup screen: (result code, widget id). */
+    val widgetConfigResult = app.olauncher.helper.SingleLiveEvent<Pair<Int, Int>>()
     private var appUsageJob: Job? = null
     private var appUsageUpdatedAt = 0L
 

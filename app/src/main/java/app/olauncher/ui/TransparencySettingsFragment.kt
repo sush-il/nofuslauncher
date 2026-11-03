@@ -30,6 +30,7 @@ class TransparencySettingsFragment : BaseFragment() {
             Triple(R.drawable.ic_nav_apps, R.string.tp_apps_title, R.string.tp_apps_sub),
             Triple(R.drawable.ic_nav_clock, R.string.tp_usage_title, R.string.tp_usage_sub),
             Triple(R.drawable.ic_nav_gesture, R.string.tp_shade_title, R.string.tp_shade_sub),
+            Triple(R.drawable.ic_nav_apps, R.string.tp_widgets_title, R.string.tp_widgets_sub),
             Triple(R.drawable.ic_nav_info, R.string.tp_open_title, R.string.tp_open_sub),
         ).forEach { (icon, title, sub) ->
             binding.listGroup.addView(SettingsRow(requireContext()).apply {

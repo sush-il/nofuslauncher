@@ -47,6 +47,8 @@ class Prefs(context: Context) {
     private val DOT_MATRIX_CLOCK = "DOT_MATRIX_CLOCK"
     private val SHOW_APP_USAGE = "SHOW_APP_USAGE"
     private val FOLDERS = "FOLDERS"
+    private val WIDGET_PAGE = "WIDGET_PAGE"
+    private val WIDGETS = "WIDGETS"
     private val SHOW_AZ_STRIP = "SHOW_AZ_STRIP"
     private val TRANSPARENT_DRAWER = "TRANSPARENT_DRAWER"
     private val SWIPE_DOWN_NOTIFICATIONS = "SWIPE_DOWN_NOTIFICATIONS"
@@ -286,6 +288,28 @@ class Prefs(context: Context) {
     var clockAlignment: Int
         get() = prefs.getInt(CLOCK_ALIGNMENT, Gravity.CENTER)
         set(value) = prefs.edit { putInt(CLOCK_ALIGNMENT, value) }
+
+    /** Swipe left on home opens a page of widgets (and pauses the swipe left app). */
+    var widgetPageEnabled: Boolean
+        get() = prefs.getBoolean(WIDGET_PAGE, false)
+        set(value) = prefs.edit { putBoolean(WIDGET_PAGE, value) }
+
+    /** A widget on the widget page: the id Android gave it, and whether it is shown in grayscale. */
+    data class WidgetEntry(val id: Int, val mono: Boolean)
+
+    /** Widgets on the widget page, in order. */
+    var widgets: List<WidgetEntry>
+        get() = try {
+            val array = JSONArray(prefs.getString(WIDGETS, "[]"))
+            List(array.length()) { i -> array.getJSONObject(i).let { WidgetEntry(it.getInt("id"), it.optBoolean("mono", false)) } }
+        } catch (e: Exception) {
+            emptyList()
+        }
+        set(value) {
+            val array = JSONArray()
+            value.forEach { array.put(JSONObject().put("id", it.id).put("mono", it.mono)) }
+            prefs.edit { putString(WIDGETS, array.toString()) }
+        }
 
     var showAzStrip: Boolean
         get() = prefs.getBoolean(SHOW_AZ_STRIP, true)

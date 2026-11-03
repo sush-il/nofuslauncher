@@ -64,6 +64,7 @@ object BackupManager {
         // Gestures
         data.put("swipeDownNotificationsEnabled", prefs.swipeDownNotifications)
         data.put("longPressGestureEnabled", prefs.longPressGesture)
+        data.put("widgetPageEnabled", prefs.widgetPageEnabled)
 
         // Only in this app
         data.put("onboardingComplete", true)
@@ -160,6 +161,7 @@ object BackupManager {
         if (data.has("transparentAppDrawer")) run { prefs.transparentAppDrawer = data.getBoolean("transparentAppDrawer") }
         if (data.has("swipeDownNotificationsEnabled")) run { prefs.swipeDownNotifications = data.getBoolean("swipeDownNotificationsEnabled") }
         if (data.has("longPressGestureEnabled")) run { prefs.longPressGesture = data.getBoolean("longPressGestureEnabled") }
+        if (data.has("widgetPageEnabled")) run { prefs.widgetPageEnabled = data.getBoolean("widgetPageEnabled") }
 
         if (data.has("textSizeScale")) run { prefs.textSizeScale = data.getDouble("textSizeScale").toFloat().coerceIn(0.5f, 2f) }
         if (data.has("boldFont")) run { prefs.boldFont = data.getBoolean("boldFont") }

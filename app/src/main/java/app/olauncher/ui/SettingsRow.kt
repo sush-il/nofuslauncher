@@ -65,7 +65,17 @@ class SettingsRow @JvmOverloads constructor(
         get() = switch.isChecked
         set(value) { switch.isChecked = value }
 
+    private var checkedListener: ((Boolean) -> Unit)? = null
+
     fun setOnCheckedChangeListener(listener: (Boolean) -> Unit) {
+        checkedListener = listener
         switch.setOnCheckedChangeListener { _, checked -> listener(checked) }
+    }
+
+    /** Update the switch without firing the listener, e.g. to show state or undo a refused toggle. */
+    fun setCheckedSilently(checked: Boolean) {
+        switch.setOnCheckedChangeListener(null)
+        switch.isChecked = checked
+        checkedListener?.let { l -> switch.setOnCheckedChangeListener { _, c -> l(c) } }
     }
 }

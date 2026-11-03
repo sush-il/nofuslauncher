@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surfaceBase"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/bar"
+        layout="@layout/include_settings_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="48dp">
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:layout_marginTop="8dp"
+                android:text="@string/section_swipes" />
+
+            <LinearLayout style="@style/SettingsGroup">
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowSwipeLeft"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_gesture"
+                    app:rowSubtitle="@string/swipe_left_sub"
+                    app:rowTitle="@string/swipe_left_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowSwipeLeftApp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_apps"
+                    app:rowTitle="@string/swipe_left_app" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowSwipeRight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_gesture"
+                    app:rowSubtitle="@string/swipe_right_sub"
+                    app:rowTitle="@string/swipe_right_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowSwipeRightApp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_apps"
+                    app:rowTitle="@string/swipe_right_app" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:layout_marginTop="8dp"
+                android:text="@string/section_taps" />
+
+            <LinearLayout style="@style/SettingsGroup">
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowDoubleTap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_launcher"
+                    app:rowSubtitle="@string/double_tap_sub"
+                    app:rowTitle="@string/double_tap_to_lock_screen" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

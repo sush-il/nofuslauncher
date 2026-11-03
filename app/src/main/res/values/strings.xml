@@ -219,4 +219,20 @@
     <string name="dots_sub">Show a dot before each home app.</string>
     <string name="app_usage_title">App Time</string>
     <string name="app_usage_sub">Show today\'s time next to each home app.</string>
+
+    <!-- Gestures and drawer settings -->
+    <string name="section_swipes">Swipes</string>
+    <string name="section_taps">Taps</string>
+    <string name="section_search">Search</string>
+    <string name="section_privacy">Security &amp; Privacy</string>
+    <string name="swipe_left_title">Swipe Left</string>
+    <string name="swipe_left_sub">Open an app with a left swipe.</string>
+    <string name="swipe_right_title">Swipe Right</string>
+    <string name="swipe_right_sub">Open an app with a right swipe.</string>
+    <string name="double_tap_sub">Lock the screen with a double tap.</string>
+    <string name="turn_on_swipe_first">Turn the swipe on first</string>
+    <string name="keyboard_sub">Open the keyboard when the drawer opens.</string>
+    <string name="hidden_apps_title">Hidden Apps</string>
+    <string name="hidden_apps_sub">Hide apps entirely from the app drawer.</string>
+    <string name="drawer_align_title">App List Alignment</string>
 </resources>

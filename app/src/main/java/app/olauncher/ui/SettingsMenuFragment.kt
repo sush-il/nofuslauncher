@@ -39,10 +39,16 @@ class SettingsMenuFragment : BaseFragment() {
         binding.rowHome.setOnClickListener {
             findNavController().navigate(R.id.action_settingsMenu_to_homeSettings)
         }
+        binding.rowGestures.setOnClickListener {
+            findNavController().navigate(R.id.action_settingsMenu_to_gestures)
+        }
+        binding.rowDrawer.setOnClickListener {
+            findNavController().navigate(R.id.action_settingsMenu_to_drawerSettings)
+        }
         // Temporary: long press the title to reach options that have not moved to a new page yet.
         binding.title.setOnLongClickListener { openLegacySettings(); true }
         listOf(
-            binding.rowDrawer, binding.rowGestures, binding.rowWallpaper, binding.rowLanguage,
+            binding.rowWallpaper, binding.rowLanguage,
             binding.rowTheme, binding.rowTransparency, binding.rowBackup,
         ).forEach { row -> row.setOnClickListener { requireContext().showToast(getString(R.string.coming_soon)) } }
     }

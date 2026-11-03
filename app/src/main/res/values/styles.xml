@@ -216,4 +216,9 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="SheetAnimation" parent="android:Animation">
+        <item name="android:windowEnterAnimation">@anim/sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/sheet_exit</item>
+    </style>
+
 </resources>

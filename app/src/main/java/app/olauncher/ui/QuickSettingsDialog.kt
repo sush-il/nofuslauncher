@@ -29,7 +29,7 @@ class QuickSettingsDialog(
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
             setGravity(Gravity.BOTTOM)
-            setWindowAnimations(android.R.style.Animation_InputMethod) // slides up from the bottom
+            setWindowAnimations(app.olauncher.R.style.SheetAnimation) // quick slide up
             setDimAmount(0.55f)
         }
 

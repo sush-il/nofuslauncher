@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Process
 import android.text.Spannable
 import android.view.Gravity
+import android.view.Menu
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -37,10 +38,15 @@ import app.olauncher.helper.openAppInfo
 import app.olauncher.helper.openSearch
 import app.olauncher.helper.openUrl
 import app.olauncher.helper.showKeyboard
+import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showToast
 import app.olauncher.helper.uninstall
 
 class AppDrawerFragment : BaseFragment() {
+
+    private companion object {
+        const val NEW_FOLDER = -1
+    }
 
     private lateinit var prefs: Prefs
     private lateinit var adapter: AppDrawerAdapter
@@ -223,10 +229,8 @@ class AppDrawerFragment : BaseFragment() {
                 if (newSet.isEmpty())
                     closeDrawer()
                 if (prefs.firstHide) {
-                    binding.search.hideKeyboard()
                     prefs.firstHide = false
-                    viewModel.showDialog.postValue(Constants.Dialog.HIDDEN)
-                    findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
+                    requireContext().showToast(getString(R.string.hidden_apps_hint))
                 }
                 viewModel.getAppList()
                 viewModel.getHiddenApps()
@@ -252,7 +256,9 @@ class AppDrawerFragment : BaseFragment() {
                     R.id.action_appList_to_folder,
                     bundleOf(Constants.Key.FOLDER_NAME to folder.name)
                 )
-            }
+            },
+            inFolder = folderName != null,
+            appFolderListener = { appModel, anchor -> showFolderPicker(appModel, anchor) },
         )
 
         linearLayoutManager = object : LinearLayoutManager(requireContext()) {
@@ -283,6 +289,42 @@ class AppDrawerFragment : BaseFragment() {
                 AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
     }
 
+    // Long-press > Folder: pick a folder to add the app to (a tick means it is already in it).
+    private fun showFolderPicker(appModel: AppModel, anchor: View) {
+        val id = AppFolder.appId(appModel.appPackage, appModel.user)
+        val current = folderName
+        if (current != null) {
+            // Inside a folder this button removes the app.
+            updateFolder(current) { it - id }
+            requireContext().showToast(getString(R.string.folder_removed, current))
+            return
+        }
+        val folders = prefs.folders
+        anchor.showPopupMenu(configure = { menu ->
+            folders.forEachIndexed { i, f ->
+                menu.add(Menu.NONE, i, i, if (id in f.apps) "✓  ${f.name}" else f.name)
+            }
+            menu.add(Menu.NONE, NEW_FOLDER, folders.size, getString(R.string.folder_new_option))
+        }) { item ->
+            if (item.itemId == NEW_FOLDER) {
+                findNavController().navigate(
+                    R.id.action_appList_to_folderEdit,
+                    bundleOf(Constants.Key.PRESELECT_APP to id)
+                )
+            } else {
+                val target = folders[item.itemId]
+                val adding = id !in target.apps
+                updateFolder(target.name) { if (adding) it + id else it - id }
+                requireContext().showToast(getString(if (adding) R.string.folder_added else R.string.folder_removed, target.name))
+            }
+        }
+    }
+
+    private fun updateFolder(name: String, change: (Set<String>) -> Set<String>) {
+        prefs.folders = prefs.folders.map { if (it.name == name) it.copy(apps = change(it.apps)) else it }
+        updateCombinedAppList()
+    }
+
     // A-Z strip: jumps to the first app of a letter. The gear opens settings.
     private fun initRail() {
         adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
@@ -296,7 +338,16 @@ class AppDrawerFragment : BaseFragment() {
             letterPositions[letter]?.let { linearLayoutManager.scrollToPositionWithOffset(it, 0) }
         }
         binding.drawerSettings.visibility = if (flag == Constants.FLAG_LAUNCH_APP) View.VISIBLE else View.GONE
-        binding.drawerSettings.setOnClickListener {
+        if (folderName != null) {
+            // In a folder the corner icon edits the folder instead (add or remove apps, rename).
+            binding.drawerSettings.setImageResource(R.drawable.ic_edit)
+            binding.drawerSettings.setOnClickListener {
+                findNavController().navigate(
+                    R.id.action_appList_to_folderEdit,
+                    bundleOf(Constants.Key.FOLDER_NAME to folderName, Constants.Key.FROM_FOLDER_VIEW to true)
+                )
+            }
+        } else binding.drawerSettings.setOnClickListener {
             findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
         }
     }

@@ -252,4 +252,9 @@
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
     </plurals>
+    <string name="folder_action">Folder</string>
+    <string name="folder_new_option">New folder…</string>
+    <string name="folder_added">Added to %1$s</string>
+    <string name="folder_removed">Removed from %1$s</string>
+    <string name="hidden_apps_hint">App hidden. Find it in Settings → App Drawer → Hidden Apps.</string>
 </resources>

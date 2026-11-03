@@ -42,6 +42,8 @@ class AppDrawerAdapter(
     private val privateSpaceToggleListener: () -> Unit = {},
     private val privateSpaceSettingsListener: () -> Unit = {},
     private val folderClickListener: (AppModel.FolderRow) -> Unit = {},
+    private val inFolder: Boolean = false,
+    private val appFolderListener: (AppModel, View) -> Unit = { _, _ -> },
 ) : ListAdapter<AppModel, RecyclerView.ViewHolder>(DIFF_CALLBACK), Filterable {
 
     companion object {
@@ -149,6 +151,8 @@ class AppDrawerAdapter(
                     appHideListener,
                     appRenameListener,
                     usage?.let { it[appModel.appPackage] ?: 0L },
+                    inFolder,
+                    appFolderListener,
                 )
             }
         } catch (e: Exception) {
@@ -283,6 +287,8 @@ class AppDrawerAdapter(
             appHideListener: (AppModel, Int) -> Unit,
             appRenameListener: (AppModel, String) -> Unit,
             usageMillis: Long? = null,
+            inFolder: Boolean = false,
+            appFolderListener: (AppModel, View) -> Unit = { _, _ -> },
         ) = with(binding) {
             appHideLayout.visibility = View.GONE
             renameLayout.visibility = View.GONE
@@ -390,6 +396,14 @@ class AppDrawerAdapter(
                     )
                     renameLayout.visibility = View.GONE
                 }
+            }
+            // "Folder" opens a folder picker; inside a folder the same button removes the app from it.
+            appFolder.isVisible = flag == Constants.FLAG_LAUNCH_APP && appModel is AppModel.App
+            appFolder.text = root.context.getString(if (inFolder) R.string.remove else R.string.folder_action)
+            appFolder.setOnClickListener {
+                appHideLayout.visibility = View.GONE
+                appTitle.visibility = View.VISIBLE
+                appFolderListener(appModel, appFolder)
             }
             appInfo.setOnClickListener { appInfoListener(appModel) }
             appDelete.setOnClickListener { appDeleteListener(appModel) }

@@ -48,7 +48,10 @@ class FolderEditFragment : BaseFragment() {
         if (existing != null && savedInstanceState == null) {
             binding.folderName.setText(existing.name)
             selected.addAll(existing.apps)
-        } else if (savedInstanceState != null) {
+        } else if (savedInstanceState == null) {
+            // New folder started from an app's long-press menu: that app is already ticked.
+            arguments?.getString(Constants.Key.PRESELECT_APP)?.let { selected.add(it) }
+        } else {
             selected.addAll(savedInstanceState.getStringArrayList(STATE_SELECTED).orEmpty())
         }
         binding.deleteButton.visibility = if (existing != null) View.VISIBLE else View.GONE
@@ -64,7 +67,7 @@ class FolderEditFragment : BaseFragment() {
         binding.saveButton.setOnClickListener { save() }
         binding.deleteButton.setOnClickListener {
             prefs.folders = prefs.folders.filterNot { it.name == originalName }
-            findNavController().popBackStack()
+            leave()
         }
     }
 
@@ -83,7 +86,15 @@ class FolderEditFragment : BaseFragment() {
         val all = prefs.folders
         val index = all.indexOfFirst { it.name == originalName }
         prefs.folders = if (index >= 0) all.toMutableList().also { it[index] = saved } else all + saved
-        findNavController().popBackStack()
+        leave()
+    }
+
+    // From a folder's own screen, go back to the main drawer: that folder may be renamed or gone.
+    private fun leave() {
+        val nav = findNavController()
+        if (arguments?.getBoolean(Constants.Key.FROM_FOLDER_VIEW) == true)
+            nav.popBackStack(R.id.appListFragment, true)
+        else nav.popBackStack()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

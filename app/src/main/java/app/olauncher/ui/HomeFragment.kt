@@ -35,6 +35,7 @@ import app.olauncher.databinding.FragmentHomeBinding
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
+import app.olauncher.helper.formatAppTime
 import app.olauncher.helper.getChangedAppTheme
 import app.olauncher.helper.getUserHandleFromString
 import app.olauncher.helper.isPackageInstalled
@@ -452,12 +453,6 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.homeAppTime1, binding.homeAppTime2, binding.homeAppTime3, binding.homeAppTime4,
         binding.homeAppTime5, binding.homeAppTime6, binding.homeAppTime7, binding.homeAppTime8,
     )
-
-    // "7 M" under an hour, "1 H 05 M" above.
-    private fun formatAppTime(millis: Long): String {
-        val minutes = millis / 60_000
-        return if (minutes < 60) "$minutes M" else "${minutes / 60} H ${"%02d".format(minutes % 60)} M"
-    }
 
     /** Bullet dot before each home app, and today's time on the opposite side from the alignment. */
     private fun refreshHomeAppDecor() {

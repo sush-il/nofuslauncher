@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.text.Spannable
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,6 +25,7 @@ import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentAppDrawerBinding
+import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.deletePinnedShortcut
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isEinkDisplay
@@ -43,6 +45,8 @@ class AppDrawerFragment : BaseFragment() {
     private lateinit var linearLayoutManager: LinearLayoutManager
     private var searchTextView: TextView? = null
     private var cachedIsCjkKeyboard: Boolean? = null
+    private lateinit var letterDecoration: AppLetterDecoration
+    private var letterPositions: Map<String, Int> = emptyMap()
 
     private var flag = Constants.FLAG_LAUNCH_APP
     private var canRename = false
@@ -86,7 +90,7 @@ class AppDrawerFragment : BaseFragment() {
             binding.search.queryHint = "Please select an app"
         try {
             searchTextView = binding.search.findViewById(R.id.search_src_text)
-            searchTextView?.gravity = prefs.appLabelAlignment
+            searchTextView?.gravity = Gravity.START or Gravity.CENTER_VERTICAL
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -108,6 +112,9 @@ class AppDrawerFragment : BaseFragment() {
                 try {
                     adapter.allowAutoLaunch = !isSearchComposing()
                     adapter.filter.filter(newText)
+                    val browsing = newText.isBlank()
+                    letterDecoration.enabled = browsing
+                    binding.alphabetRail.visibility = if (browsing) View.VISIBLE else View.INVISIBLE
                     binding.appRename.visibility =
                         if (canRename && newText.isNotBlank()) View.VISIBLE else View.GONE
                     return true
@@ -252,6 +259,9 @@ class AppDrawerFragment : BaseFragment() {
 
         binding.recyclerView.layoutManager = linearLayoutManager
         binding.recyclerView.adapter = adapter
+        letterDecoration = AppLetterDecoration(adapter, binding.recyclerView)
+        binding.recyclerView.addItemDecoration(letterDecoration)
+        initRail()
         binding.recyclerView.addOnScrollListener(getRecyclerViewOnScrollListener())
         binding.recyclerView.itemAnimator = null
         if (requireContext().isEinkDisplay())
@@ -261,8 +271,40 @@ class AppDrawerFragment : BaseFragment() {
                 AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
     }
 
+    // A-Z strip: jumps to the first app of a letter. The gear opens settings.
+    private fun initRail() {
+        adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
+            override fun onChanged() = refreshRail()
+            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = refreshRail()
+            override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = refreshRail()
+            override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) = refreshRail()
+            override fun onItemRangeChanged(positionStart: Int, itemCount: Int) = refreshRail()
+        })
+        binding.alphabetRail.onLetterSelected = { letter ->
+            letterPositions[letter]?.let { linearLayoutManager.scrollToPositionWithOffset(it, 0) }
+        }
+        binding.drawerSettings.visibility = if (flag == Constants.FLAG_LAUNCH_APP) View.VISIBLE else View.GONE
+        binding.drawerSettings.setOnClickListener {
+            findNavController().navigate(R.id.action_appListFragment_to_settingsFragment2)
+        }
+    }
+
+    private fun refreshRail() {
+        val positions = linkedMapOf<String, Int>()
+        for (i in adapter.appFilteredList.indices) {
+            val letter = letterDecoration.letterAt(i) ?: continue
+            positions.putIfAbsent(letter, i)
+        }
+        letterPositions = positions
+        binding.alphabetRail.letters = positions.keys.toList()
+        binding.recyclerView.invalidateItemDecorations()
+    }
+
     private fun initObservers() {
         viewModel.firstOpen.observe(viewLifecycleOwner) {
+        }
+        viewModel.appUsageToday.observe(viewLifecycleOwner) {
+            adapter.setUsage(if (usageShown()) it else null)
         }
         if (flag == Constants.FLAG_HIDDEN_APPS) {
             viewModel.hiddenApps.observe(viewLifecycleOwner) {
@@ -367,8 +409,13 @@ class AppDrawerFragment : BaseFragment() {
     // home screen too, leaving a drawer that auto-launch and back can't close (#766)
     private fun closeDrawer() = findNavController().popBackStack(R.id.appListFragment, true)
 
+    private fun usageShown() = prefs.showAppUsage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            requireContext().appUsagePermissionGranted()
+
     override fun onStart() {
         super.onStart()
+        if (usageShown()) viewModel.getTodaysAppUsage()
+        adapter.setUsage(if (usageShown()) viewModel.appUsageToday.value else null)
         cachedIsCjkKeyboard = null
         binding.search.showKeyboard(prefs.autoShowKeyboard)
     }

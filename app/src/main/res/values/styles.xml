@@ -68,8 +68,8 @@
         <item name="android:textSize">@dimen/text_large</item>
         <item name="android:textColor">?attr/primaryColor</item>
         <item name="android:editTextColor">?attr/primaryColor</item>
-        <item name="android:textColorHint">?attr/primaryColor</item>
-        <item name="android:fontFamily">?attr/mainFontFamily</item>
+        <item name="android:textColorHint">@color/textOnSurfaceMuted</item>
+        <item name="android:fontFamily">@font/space_grotesk</item>
         <item name="android:inputType">textCapSentences|textNoSuggestions</item>
         <item name="android:cursorVisible">false</item>
     </style>

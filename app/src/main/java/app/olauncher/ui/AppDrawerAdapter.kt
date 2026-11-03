@@ -4,6 +4,10 @@ import android.content.Context
 import android.content.pm.LauncherApps
 import android.os.UserHandle
 import android.text.Editable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
@@ -21,6 +25,7 @@ import app.olauncher.data.Constants
 import app.olauncher.databinding.AdapterAppDrawerBinding
 import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
+import app.olauncher.helper.formatAppTime
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isSystemApp
 import app.olauncher.helper.showKeyboard
@@ -65,6 +70,14 @@ class AppDrawerAdapter(
     var allowAutoLaunch = true
     private val appFilter = createAppFilter()
     private val myUserHandle = android.os.Process.myUserHandle()
+
+    /** Today's foreground millis per package, or null to hide times. */
+    private var usage: Map<String, Long>? = null
+
+    fun setUsage(newUsage: Map<String, Long>?) {
+        usage = newUsage
+        if (itemCount > 0) notifyItemRangeChanged(0, itemCount)
+    }
 
     var appsList: MutableList<AppModel> = mutableListOf()
     var appFilteredList: MutableList<AppModel> = mutableListOf()
@@ -118,7 +131,8 @@ class AppDrawerAdapter(
                     appDeleteListener,
                     appInfoListener,
                     appHideListener,
-                    appRenameListener
+                    appRenameListener,
+                    usage?.let { it[appModel.appPackage] ?: 0L },
                 )
             }
         } catch (e: Exception) {
@@ -229,16 +243,25 @@ class AppDrawerAdapter(
             appInfoListener: (AppModel) -> Unit,
             appHideListener: (AppModel, Int) -> Unit,
             appRenameListener: (AppModel, String) -> Unit,
+            usageMillis: Long? = null,
         ) = with(binding) {
             appHideLayout.visibility = View.GONE
             renameLayout.visibility = View.GONE
             appTitle.visibility = View.VISIBLE
 
             // Show indicators in title based on app type and state
-            appTitle.text = buildString {
-                append(appModel.appLabel)
-                if (appModel.isNew) append(" ✦")
+            val title = SpannableStringBuilder(appModel.appLabel)
+            if (appModel.isNew) title.append(" ✦")
+            if (usageMillis != null && appModel.appLabel.isNotEmpty()) {
+                val start = title.length
+                title.append("  ").append(formatAppTime(usageMillis))
+                title.setSpan(RelativeSizeSpan(0.55f), start, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                title.setSpan(
+                    ForegroundColorSpan(root.context.getColor(R.color.textOnSurfaceMuted)),
+                    start, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
             }
+            appTitle.text = title
             appTitle.gravity = appLabelGravity
             otherProfileIndicator.isVisible = appModel.user != myUserHandle
 

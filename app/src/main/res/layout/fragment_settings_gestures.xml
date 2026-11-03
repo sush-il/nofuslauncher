@@ -64,23 +64,6 @@
                     app:rowTitle="@string/swipe_right_app" />
             </LinearLayout>
 
-            <TextView
-                style="@style/SettingsSectionHeader"
-                android:layout_marginTop="8dp"
-                android:text="@string/section_taps" />
-
-            <LinearLayout style="@style/SettingsGroup">
-
-                <app.olauncher.ui.SettingsRow
-                    android:id="@+id/rowDoubleTap"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:rowHasSwitch="true"
-                    app:rowIcon="@drawable/ic_nav_launcher"
-                    app:rowSubtitle="@string/double_tap_sub"
-                    app:rowTitle="@string/double_tap_to_lock_screen" />
-            </LinearLayout>
-
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

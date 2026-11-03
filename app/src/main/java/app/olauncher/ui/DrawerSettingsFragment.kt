@@ -38,14 +38,7 @@ class DrawerSettingsFragment : BaseFragment() {
         binding.bar.backButton.setOnClickListener { findNavController().popBackStack() }
 
         binding.rowKeyboard.setCheckedSilently(prefs.autoShowKeyboard)
-        binding.rowKeyboard.setOnCheckedChangeListener { on ->
-            if (!on && !prefs.keyboardMessageShown) {
-                // First time turning it off: explain, keep it on. Same flow as before.
-                binding.rowKeyboard.setCheckedSilently(true)
-                viewModel.showDialog.postValue(Constants.Dialog.KEYBOARD)
-                prefs.keyboardMessageShown = true
-            } else prefs.autoShowKeyboard = on
-        }
+        binding.rowKeyboard.setOnCheckedChangeListener { prefs.autoShowKeyboard = it }
 
         binding.rowHidden.setOnClickListener { showHiddenApps() }
         binding.rowDrawerAlign.setOnClickListener { showAlignmentMenu(it) }

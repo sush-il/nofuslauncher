@@ -268,4 +268,19 @@
     <string name="quick_home">Home</string>
     <string name="quick_drawer">Drawer</string>
     <string name="quick_settings_tile">Settings</string>
+    <!-- App sheet -->
+    <string name="sheet_add_to_home">Add to home</string>
+    <string name="sheet_hide_app">Hide app</string>
+    <string name="sheet_unhide_app">Unhide app</string>
+    <string name="sheet_create_folder">Create folder</string>
+    <string name="sheet_add_to_folder">Add to folder</string>
+    <string name="sheet_remove_from_folder">Remove from folder</string>
+    <string name="sheet_screen_time">Screen time</string>
+    <string name="sheet_app_info">App info</string>
+    <string name="sheet_uninstall">Uninstall app</string>
+    <string name="sheet_remove_shortcut">Remove shortcut</string>
+    <string name="app_time_today">%1$s today</string>
+    <string name="slot_empty">Empty</string>
+    <string name="added_to_home">Added to home</string>
+    <string name="screen_time_unavailable">No screen time app found</string>
 </resources>

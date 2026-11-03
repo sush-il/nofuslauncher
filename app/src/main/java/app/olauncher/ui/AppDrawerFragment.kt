@@ -60,6 +60,7 @@ class AppDrawerFragment : BaseFragment() {
     private var flag = Constants.FLAG_LAUNCH_APP
     private var folderName: String? = null
     private var canRename = false
+    private var sheet: AppActionsDialog? = null
     private var currentAppList: List<AppModel>? = null
     private var currentPrivateSpaceApps: List<AppModel>? = null
     private var currentPrivateSpaceLocked: Boolean = true
@@ -184,74 +185,7 @@ class AppDrawerFragment : BaseFragment() {
                 else
                     closeDrawer()
             },
-            appInfoListener = {
-                openAppInfo(
-                    requireContext(),
-                    it.user,
-                    it.appPackage
-                )
-                findNavController().popBackStack(R.id.mainFragment, false)
-            },
-            appDeleteListener = { appModel ->
-                when (appModel) {
-                    is AppModel.PrivateSpaceHeader, is AppModel.FolderRow -> {}
-                    is AppModel.PinnedShortcut ->
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
-                            requireContext().deletePinnedShortcut(
-                                packageName = appModel.appPackage,
-                                shortcutIdToDelete = appModel.shortcutId,
-                                user = appModel.user,
-                            )
-                        }
-
-                    is AppModel.App -> {
-                        if (appModel.user != Process.myUserHandle()) {
-                            openAppInfo(requireContext(), appModel.user, appModel.appPackage)
-                        } else if (requireContext().isSystemApp(appModel.appPackage, appModel.user)) {
-                            requireContext().showToast(getString(R.string.system_app_cannot_delete))
-                            openAppInfo(requireContext(), appModel.user, appModel.appPackage)
-                        } else {
-                            requireContext().uninstall(appModel.appPackage)
-                        }
-                    }
-                }
-                viewModel.getAppList()
-            },
-            appHideListener = { appModel, position ->
-                if (appModel is AppModel.PinnedShortcut) {
-                    requireContext().showToast("Hiding pinned shortcuts is not supported")
-                    return@AppDrawerAdapter
-                }
-                adapter.appFilteredList.removeAt(position)
-                adapter.notifyItemRemoved(position)
-                adapter.appsList.remove(appModel)
-
-                val newSet = mutableSetOf<String>()
-                newSet.addAll(prefs.hiddenApps)
-                if (flag == Constants.FLAG_HIDDEN_APPS)
-                    newSet.remove(appModel.appPackage + "|" + appModel.user.toString())
-                else
-                    newSet.add(appModel.appPackage + "|" + appModel.user.toString())
-
-                prefs.hiddenApps = newSet
-                if (newSet.isEmpty())
-                    closeDrawer()
-                if (prefs.firstHide) {
-                    prefs.firstHide = false
-                    requireContext().showToast(getString(R.string.hidden_apps_hint))
-                }
-                viewModel.getAppList()
-                viewModel.getHiddenApps()
-            },
-            appRenameListener = { appModel, renameLabel ->
-                val identifier = when (appModel) {
-                    is AppModel.PinnedShortcut -> appModel.identity
-                    is AppModel.App -> appModel.appPackage
-                    else -> return@AppDrawerAdapter
-                }
-                prefs.setAppRenameLabel(identifier, renameLabel)
-                viewModel.getAppList()
-            },
+            appMenuListener = { appModel -> showAppMenu(appModel) },
             privateSpaceToggleListener = {
                 viewModel.togglePrivateSpaceLock()
             },
@@ -265,8 +199,6 @@ class AppDrawerFragment : BaseFragment() {
                     bundleOf(Constants.Key.FOLDER_NAME to folder.name)
                 )
             },
-            inFolder = folderName != null,
-            appFolderListener = { appModel, anchor -> showFolderPicker(appModel, anchor) },
         )
 
         linearLayoutManager = object : LinearLayoutManager(requireContext()) {
@@ -297,7 +229,137 @@ class AppDrawerFragment : BaseFragment() {
                 AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
     }
 
-    // Long-press > Folder: pick a folder to add the app to (a tick means it is already in it).
+    // Long press on an app: the bottom sheet with its actions.
+    private fun showAppMenu(appModel: AppModel) {
+        if (flag != Constants.FLAG_LAUNCH_APP && flag != Constants.FLAG_HIDDEN_APPS) return
+        val ctx = requireContext()
+        val isApp = appModel is AppModel.App
+        val inFolder = folderName != null
+        val launching = flag == Constants.FLAG_LAUNCH_APP
+
+        val usage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && ctx.appUsagePermissionGranted())
+            viewModel.appUsageToday.value?.get(appModel.appPackage) ?: 0L
+        else null
+
+        val actions = AppActions(
+            addToHome = if (launching) { anchor -> showHomeSlotPicker(appModel, anchor) } else null,
+            hide = if (isApp) ({ hideApp(appModel) }) else null,
+            hideLabel = if (flag == Constants.FLAG_HIDDEN_APPS) R.string.sheet_unhide_app else R.string.sheet_hide_app,
+            folder = if (launching && isApp) { anchor -> showFolderPicker(appModel, anchor) } else null,
+            folderLabel = when {
+                inFolder -> R.string.sheet_remove_from_folder
+                prefs.folders.isEmpty() -> R.string.sheet_create_folder
+                else -> R.string.sheet_add_to_folder
+            },
+            screenTime = if (isApp) ({ openScreenTimeApp() }) else null,
+            info = if (isApp) ({
+                openAppInfo(ctx, appModel.user, appModel.appPackage)
+                findNavController().popBackStack(R.id.mainFragment, false)
+            }) else null,
+            uninstall = ({ uninstallApp(appModel) }),
+            uninstallLabel = if (appModel is AppModel.PinnedShortcut) R.string.sheet_remove_shortcut else R.string.sheet_uninstall,
+            rename = { label ->
+                val identifier = when (appModel) {
+                    is AppModel.PinnedShortcut -> appModel.identity
+                    is AppModel.App -> appModel.appPackage
+                    else -> return@AppActions
+                }
+                prefs.setAppRenameLabel(identifier, label)
+                viewModel.getAppList()
+            },
+        )
+        if (usage != null) viewModel.getTodaysAppUsage()
+        sheet?.dismiss()
+        sheet = AppActionsDialog(requireActivity(), appModel, usage, actions).also { it.show() }
+    }
+
+    private fun showHomeSlotPicker(appModel: AppModel, anchor: View) {
+        anchor.showPopupMenu(configure = { menu ->
+            for (slot in 1..8) {
+                val current = prefs.getAppName(slot).ifBlank { getString(R.string.slot_empty) }
+                menu.add(Menu.NONE, slot, slot, "$slot   $current")
+            }
+        }) { item ->
+            val slot = item.itemId
+            viewModel.selectedApp(appModel, slot) // FLAG_SET_HOME_APP_n equals the slot number
+            val grew = slot > prefs.homeAppsNum
+            if (grew) prefs.homeAppsNum = slot
+            viewModel.refreshHome(grew)
+            requireContext().showToast(getString(R.string.added_to_home))
+            sheet?.dismiss()
+        }
+    }
+
+    private fun openScreenTimeApp() {
+        val ctx = requireContext()
+        val candidates = listOf(
+            Constants.DIGITAL_WELLBEING_PACKAGE_NAME to Constants.DIGITAL_WELLBEING_ACTIVITY,
+            Constants.DIGITAL_WELLBEING_SAMSUNG_PACKAGE_NAME to Constants.DIGITAL_WELLBEING_SAMSUNG_ACTIVITY,
+        )
+        for ((pkg, activity) in candidates) {
+            try {
+                startActivity(
+                    android.content.Intent().setClassName(pkg, activity)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                findNavController().popBackStack(R.id.mainFragment, false)
+                return
+            } catch (_: Exception) {
+            }
+        }
+        ctx.showToast(getString(R.string.screen_time_unavailable))
+    }
+
+    private fun uninstallApp(appModel: AppModel) {
+        val ctx = requireContext()
+        when (appModel) {
+            is AppModel.PrivateSpaceHeader, is AppModel.FolderRow -> {}
+            is AppModel.PinnedShortcut ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                    ctx.deletePinnedShortcut(
+                        packageName = appModel.appPackage,
+                        shortcutIdToDelete = appModel.shortcutId,
+                        user = appModel.user,
+                    )
+                }
+
+            is AppModel.App -> {
+                if (appModel.user != Process.myUserHandle()) {
+                    openAppInfo(ctx, appModel.user, appModel.appPackage)
+                } else if (ctx.isSystemApp(appModel.appPackage, appModel.user)) {
+                    ctx.showToast(getString(R.string.system_app_cannot_delete))
+                    openAppInfo(ctx, appModel.user, appModel.appPackage)
+                } else {
+                    ctx.uninstall(appModel.appPackage)
+                }
+            }
+        }
+        viewModel.getAppList()
+    }
+
+    private fun hideApp(appModel: AppModel) {
+        val position = adapter.appFilteredList.indexOf(appModel)
+        if (position < 0) return
+        adapter.appFilteredList.removeAt(position)
+        adapter.notifyItemRemoved(position)
+        adapter.appsList.remove(appModel)
+
+        val newSet = mutableSetOf<String>()
+        newSet.addAll(prefs.hiddenApps)
+        val key = appModel.appPackage + "|" + appModel.user.toString()
+        if (flag == Constants.FLAG_HIDDEN_APPS) newSet.remove(key) else newSet.add(key)
+
+        prefs.hiddenApps = newSet
+        if (newSet.isEmpty()) closeDrawer()
+        if (prefs.firstHide) {
+            prefs.firstHide = false
+            requireContext().showToast(getString(R.string.hidden_apps_hint))
+        }
+        viewModel.getAppList()
+        viewModel.getHiddenApps()
+    }
+
+    // Folder button: pick a folder to add the app to (a tick means it is already in it).
     private fun showFolderPicker(appModel: AppModel, anchor: View) {
         val id = AppFolder.appId(appModel.appPackage, appModel.user)
         val current = folderName
@@ -305,6 +367,7 @@ class AppDrawerFragment : BaseFragment() {
             // Inside a folder this button removes the app.
             updateFolder(current) { it - id }
             requireContext().showToast(getString(R.string.folder_removed, current))
+            sheet?.dismiss()
             return
         }
         val folders = prefs.folders
@@ -314,6 +377,7 @@ class AppDrawerFragment : BaseFragment() {
             }
             menu.add(Menu.NONE, NEW_FOLDER, folders.size, getString(R.string.folder_new_option))
         }) { item ->
+            sheet?.dismiss()
             if (item.itemId == NEW_FOLDER) {
                 findNavController().navigate(
                     R.id.action_appList_to_folderEdit,
@@ -508,6 +572,8 @@ class AppDrawerFragment : BaseFragment() {
     }
 
     override fun onDestroyView() {
+        sheet?.dismiss()
+        sheet = null
         super.onDestroyView()
         searchTextView = null
         _binding = null

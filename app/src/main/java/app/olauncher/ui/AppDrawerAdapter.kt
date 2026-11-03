@@ -35,15 +35,10 @@ class AppDrawerAdapter(
     private var flag: Int,
     private val appLabelGravity: Int,
     private val appClickListener: (AppModel) -> Unit,
-    private val appInfoListener: (AppModel) -> Unit,
-    private val appDeleteListener: (AppModel) -> Unit,
-    private val appHideListener: (AppModel, Int) -> Unit,
-    private val appRenameListener: (AppModel, String) -> Unit,
+    private val appMenuListener: (AppModel) -> Unit,
     private val privateSpaceToggleListener: () -> Unit = {},
     private val privateSpaceSettingsListener: () -> Unit = {},
     private val folderClickListener: (AppModel.FolderRow) -> Unit = {},
-    private val inFolder: Boolean = false,
-    private val appFolderListener: (AppModel, View) -> Unit = { _, _ -> },
 ) : ListAdapter<AppModel, RecyclerView.ViewHolder>(DIFF_CALLBACK), Filterable {
 
     companion object {
@@ -140,20 +135,16 @@ class AppDrawerAdapter(
                     holder.bind(folder, total, appLabelGravity, folderClickListener)
                 }
 
-                is ViewHolder -> holder.bind(
-                    flag,
-                    appLabelGravity,
-                    myUserHandle,
-                    appModel,
-                    appClickListener,
-                    appDeleteListener,
-                    appInfoListener,
-                    appHideListener,
-                    appRenameListener,
-                    usage?.let { it[appModel.appPackage] ?: 0L },
-                    inFolder,
-                    appFolderListener,
-                )
+                is ViewHolder -> {
+                    holder.itemView.tag = appLabelGravity
+                    holder.bind(
+                        myUserHandle,
+                        appModel,
+                        appClickListener,
+                        appMenuListener,
+                        usage?.let { it[appModel.appPackage] ?: 0L },
+                    )
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -277,24 +268,12 @@ class AppDrawerAdapter(
     class ViewHolder(private val binding: AdapterAppDrawerBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(
-            flag: Int,
-            appLabelGravity: Int,
             myUserHandle: UserHandle,
             appModel: AppModel,
             clickListener: (AppModel) -> Unit,
-            appDeleteListener: (AppModel) -> Unit,
-            appInfoListener: (AppModel) -> Unit,
-            appHideListener: (AppModel, Int) -> Unit,
-            appRenameListener: (AppModel, String) -> Unit,
+            menuListener: (AppModel) -> Unit,
             usageMillis: Long? = null,
-            inFolder: Boolean = false,
-            appFolderListener: (AppModel, View) -> Unit = { _, _ -> },
         ) = with(binding) {
-            appHideLayout.visibility = View.GONE
-            renameLayout.visibility = View.GONE
-            appTitle.visibility = View.VISIBLE
-
-            // Show indicators in title based on app type and state
             val title = SpannableStringBuilder(appModel.appLabel)
             if (appModel.isNew) title.append(" ✦")
             if (usageMillis != null && appModel.appLabel.isNotEmpty()) {
@@ -307,132 +286,16 @@ class AppDrawerAdapter(
                 )
             }
             appTitle.text = title
-            appTitle.gravity = appLabelGravity
+            appTitle.gravity = appLabelGravityOf(root)
             otherProfileIndicator.isVisible = appModel.user != myUserHandle
 
             appTitle.setOnClickListener { clickListener(appModel) }
-
             appTitle.setOnLongClickListener {
-                if (appModel.appPackage.isNotEmpty()) {
-                    appDelete.alpha = when (
-                        appModel is AppModel.PinnedShortcut || !root.context.isSystemApp(appModel.appPackage, appModel.user)
-                    ) {
-                        true -> 1.0f
-                        false -> 0.5f
-                    }
-                    appDelete.text = if (appModel is AppModel.PinnedShortcut)
-                        root.context.getString(R.string.remove)
-                    else
-                        root.context.getString(R.string.delete)
-                    appHide.text = if (flag == Constants.FLAG_HIDDEN_APPS)
-                        root.context.getString(R.string.adapter_show)
-                    else
-                        root.context.getString(R.string.adapter_hide)
-                    appTitle.visibility = View.INVISIBLE
-                    appHide.alpha = when (appModel is AppModel.PinnedShortcut) {
-                        true -> 0.5f
-                        false -> 1.0f
-                    }
-                    appHideLayout.visibility = View.VISIBLE
-                    // Only allow renaming non hidden apps
-                    appRename.isVisible = flag != Constants.FLAG_HIDDEN_APPS
-                }
+                if (appModel.appPackage.isNotEmpty()) menuListener(appModel)
                 true
             }
-
-            // Configure rename behavior
-            appRename.setOnClickListener {
-                if (appModel.appPackage.isNotEmpty()) {
-                    etAppRename.hint = getAppName(etAppRename.context, appModel.appPackage, appModel.user)
-                    etAppRename.setText(appModel.appLabel)
-                    etAppRename.setSelectAllOnFocus(true)
-                    renameLayout.visibility = View.VISIBLE
-                    appHideLayout.visibility = View.GONE
-                    etAppRename.showKeyboard()
-                    etAppRename.imeOptions = EditorInfo.IME_ACTION_DONE
-                }
-            }
-            etAppRename.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
-                appTitle.visibility = if (hasFocus) View.INVISIBLE else View.VISIBLE
-            }
-            etAppRename.addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) {
-                    etAppRename.hint = getAppName(etAppRename.context, appModel.appPackage, appModel.user)
-                }
-
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int,
-                ) {
-                }
-
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    etAppRename.hint = ""
-                }
-            })
-            etAppRename.setOnEditorActionListener { _, actionCode, _ ->
-                if (actionCode == EditorInfo.IME_ACTION_DONE) {
-                    val renameLabel = etAppRename.text.toString().trim()
-                    if (renameLabel.isNotBlank() && appModel.appPackage.isNotBlank()) {
-                        appRenameListener(appModel, renameLabel)
-                        renameLayout.visibility = View.GONE
-                    }
-                    true
-                }
-                false
-            }
-            tvSaveRename.setOnClickListener {
-                etAppRename.hideKeyboard()
-                val renameLabel = etAppRename.text.toString().trim()
-                if (renameLabel.isNotBlank() && appModel.appPackage.isNotBlank()) {
-                    appRenameListener(appModel, renameLabel)
-                    renameLayout.visibility = View.GONE
-                } else {
-                    appRenameListener(
-                        appModel,
-                        getAppName(etAppRename.context, appModel.appPackage, appModel.user)
-                    )
-                    renameLayout.visibility = View.GONE
-                }
-            }
-            // "Folder" opens a folder picker; inside a folder the same button removes the app from it.
-            appFolder.isVisible = flag == Constants.FLAG_LAUNCH_APP && appModel is AppModel.App
-            appFolder.text = root.context.getString(if (inFolder) R.string.remove else R.string.folder_action)
-            appFolder.setOnClickListener {
-                appHideLayout.visibility = View.GONE
-                appTitle.visibility = View.VISIBLE
-                appFolderListener(appModel, appFolder)
-            }
-            appInfo.setOnClickListener { appInfoListener(appModel) }
-            appDelete.setOnClickListener { appDeleteListener(appModel) }
-            appMenuClose.setOnClickListener {
-                appHideLayout.visibility = View.GONE
-                appTitle.visibility = View.VISIBLE
-            }
-            appRenameClose.setOnClickListener {
-                renameLayout.visibility = View.GONE
-                appTitle.visibility = View.VISIBLE
-            }
-            appHide.setOnClickListener { appHideListener(appModel, bindingAdapterPosition) }
         }
 
-        private fun getAppName(context: Context, appPackage: String, user: UserHandle): String {
-            val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
-            return try {
-                val activityList = launcherApps.getActivityList(appPackage, user)
-                if (activityList.isNotEmpty()) {
-                    activityList.first().label.toString()
-                } else {
-                    val packageManager = context.packageManager
-                    packageManager.getApplicationLabel(
-                        packageManager.getApplicationInfo(appPackage, 0)
-                    ).toString()
-                }
-            } catch (_: Exception) {
-                "" // As a fallback, display an empty string.
-            }
-        }
+        private fun appLabelGravityOf(root: View): Int = (root.tag as? Int) ?: android.view.Gravity.START
     }
 }

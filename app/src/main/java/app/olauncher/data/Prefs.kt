@@ -43,6 +43,8 @@ class Prefs(context: Context) {
     private val LAUNCHER_RESTART_TIMESTAMP = "LAUNCHER_RECREATE_TIMESTAMP"
     private val SHOWN_ON_DAY_OF_YEAR = "SHOWN_ON_DAY_OF_YEAR"
     private val DOT_MATRIX_CLOCK = "DOT_MATRIX_CLOCK"
+    private val SHOW_APP_USAGE = "SHOW_APP_USAGE"
+    private val HOME_APP_DOTS = "HOME_APP_DOTS"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
 
@@ -228,6 +230,14 @@ class Prefs(context: Context) {
     var dotMatrixClock: Boolean
         get() = prefs.getBoolean(DOT_MATRIX_CLOCK, false)
         set(value) = prefs.edit { putBoolean(DOT_MATRIX_CLOCK, value) }
+
+    var showAppUsage: Boolean
+        get() = prefs.getBoolean(SHOW_APP_USAGE, false)
+        set(value) = prefs.edit { putBoolean(SHOW_APP_USAGE, value) }
+
+    var homeAppDots: Boolean
+        get() = prefs.getBoolean(HOME_APP_DOTS, false)
+        set(value) = prefs.edit { putBoolean(HOME_APP_DOTS, value) }
 
     // Home button for recents feature disabled
     // var homeButtonShowRecents: Boolean

@@ -215,4 +215,8 @@
     <string name="bold_font_sub">Use heavier text everywhere.</string>
     <string name="dot_matrix_title">Dot-Matrix Clock</string>
     <string name="dot_matrix_sub">Dotted clock and uppercase date.</string>
+    <string name="dots_title">Bullet Dots</string>
+    <string name="dots_sub">Show a dot before each home app.</string>
+    <string name="app_usage_title">App Time</string>
+    <string name="app_usage_sub">Show today\'s time next to each home app.</string>
 </resources>

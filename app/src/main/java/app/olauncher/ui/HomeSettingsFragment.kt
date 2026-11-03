@@ -1,5 +1,6 @@
 package app.olauncher.ui
 
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -16,6 +17,7 @@ import app.olauncher.data.Prefs
 import app.olauncher.databinding.DialogTextSizeBinding
 import app.olauncher.databinding.FragmentSettingsHomeBinding
 import app.olauncher.helper.OlDialog
+import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.createDialog
 import app.olauncher.helper.hideStatusBar
 import app.olauncher.helper.isTablet
@@ -63,6 +65,20 @@ class HomeSettingsFragment : BaseFragment() {
         binding.rowDotMatrix.setOnCheckedChangeListener { on ->
             prefs.dotMatrixClock = on
             viewModel.toggleDateTime() // makes home redraw the clock and date
+        }
+        binding.rowDots.isChecked = prefs.homeAppDots
+        binding.rowDots.setOnCheckedChangeListener { on ->
+            prefs.homeAppDots = on
+            viewModel.refreshHome(false)
+        }
+        // Per-app time needs "usage access", which exists from Android 10 on.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) binding.rowAppUsage.visibility = View.GONE
+        binding.rowAppUsage.isChecked = prefs.showAppUsage
+        binding.rowAppUsage.setOnCheckedChangeListener { on ->
+            prefs.showAppUsage = on
+            if (on && !requireContext().appUsagePermissionGranted())
+                viewModel.showDialog.postValue(Constants.Dialog.DIGITAL_WELLBEING) // asks for usage access
+            viewModel.refreshHome(false)
         }
         binding.rowBold.isChecked = prefs.boldFont
         binding.rowBold.setOnCheckedChangeListener { on ->

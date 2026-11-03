@@ -56,6 +56,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val screenTimeValue = MutableLiveData<String>()
     private var screenTimeJob: Job? = null
 
+    /** Today's foreground time in millis, per package. Used for the per-app time on home. */
+    val appUsageToday = MutableLiveData<Map<String, Long>>()
+    private var appUsageJob: Job? = null
+    private var appUsageUpdatedAt = 0L
+
     val privateSpaceApps = MutableLiveData<List<AppModel>?>()
     val privateSpaceLocked = MutableLiveData<Boolean>()
     val privateSpaceAvailable = MutableLiveData<Boolean>()
@@ -470,6 +475,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             screenTimeValue.value = appContext.formattedTimeSpent(timeSpent)
             prefs.screenTimeLastUpdated = endTime
+        }
+    }
+
+    fun getTodaysAppUsage() {
+        val fresh = appUsageToday.value != null && System.currentTimeMillis() - appUsageUpdatedAt < 60_000
+        if (fresh || appUsageJob?.isActive == true) return
+
+        appUsageJob = viewModelScope.launch {
+            // Reading the usage event log is slow, so keep it off the main thread
+            val perApp = withContext(Dispatchers.IO) {
+                val log = EventLogWrapper(appContext)
+                log.aggregateForegroundStats(log.getForegroundStatsByRelativeDay(0))
+                    .associate { it.applicationId to it.timeUsed }
+            }
+            appUsageToday.value = perApp
+            appUsageUpdatedAt = System.currentTimeMillis()
         }
     }
 

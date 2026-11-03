@@ -82,6 +82,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     override fun onResume() {
         super.onResume()
         populateHomeScreen(false)
+        refreshHomeAppDecor()
         viewModel.isOlauncherDefault()
         if (prefs.showStatusBar) showStatusBar()
         else hideStatusBar()
@@ -183,7 +184,9 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
         viewModel.refreshHome.observe(viewLifecycleOwner) {
             populateHomeScreen(it)
+            refreshHomeAppDecor()
         }
+        viewModel.appUsageToday.observe(viewLifecycleOwner) { refreshHomeAppDecor() }
         viewModel.isOlauncherDefault.observe(viewLifecycleOwner, Observer {
             if (it != true) {
                 if (prefs.dailyWallpaper && prefs.appTheme == AppCompatDelegate.MODE_NIGHT_YES) {
@@ -198,6 +201,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         })
         viewModel.homeAppAlignment.observe(viewLifecycleOwner) {
             setHomeAlignment(it)
+            refreshHomeAppDecor()
         }
         viewModel.toggleDateTime.observe(viewLifecycleOwner) {
             populateDateTime()
@@ -260,6 +264,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         val verticalGravity = if (prefs.homeBottomAlignment) Gravity.BOTTOM else Gravity.CENTER_VERTICAL
         binding.homeAppsLayout.gravity = horizontalGravity or verticalGravity
         binding.dateTimeLayout.gravity = horizontalGravity
+        // Each app label sits in a full-width row now, so align it with layout_gravity.
+        homeAppViews().forEach { (it.layoutParams as FrameLayout.LayoutParams).gravity = horizontalGravity }
         binding.homeApp1.gravity = horizontalGravity
         binding.homeApp2.gravity = horizontalGravity
         binding.homeApp3.gravity = horizontalGravity
@@ -437,6 +443,47 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         return false
     }
 
+    private fun homeAppViews() = listOf(
+        binding.homeApp1, binding.homeApp2, binding.homeApp3, binding.homeApp4,
+        binding.homeApp5, binding.homeApp6, binding.homeApp7, binding.homeApp8,
+    )
+
+    private fun homeAppTimeViews() = listOf(
+        binding.homeAppTime1, binding.homeAppTime2, binding.homeAppTime3, binding.homeAppTime4,
+        binding.homeAppTime5, binding.homeAppTime6, binding.homeAppTime7, binding.homeAppTime8,
+    )
+
+    // "7 M" under an hour, "1 H 05 M" above.
+    private fun formatAppTime(millis: Long): String {
+        val minutes = millis / 60_000
+        return if (minutes < 60) "$minutes M" else "${minutes / 60} H ${"%02d".format(minutes % 60)} M"
+    }
+
+    /** Bullet dot before each home app, and today's time on the opposite side from the alignment. */
+    private fun refreshHomeAppDecor() {
+        val ctx = context ?: return
+        val usageOn = prefs.showAppUsage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                ctx.appUsagePermissionGranted()
+        if (usageOn) viewModel.getTodaysAppUsage()
+        val usage = viewModel.appUsageToday.value.orEmpty()
+        val timeGravity = (if (prefs.homeAlignment == Gravity.END) Gravity.START else Gravity.END) or Gravity.CENTER_VERTICAL
+        val dot = if (prefs.homeAppDots) androidx.appcompat.content.res.AppCompatResources.getDrawable(ctx, R.drawable.ic_dot) else null
+
+        homeAppViews().forEachIndexed { index, appView ->
+            appView.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null)
+            appView.compoundDrawablePadding = 12.dpToPx()
+            appView.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(appView.currentTextColor)
+
+            val timeView = homeAppTimeViews()[index]
+            val show = usageOn && appView.isVisible && appView.text.isNotEmpty()
+            timeView.isVisible = show
+            if (show) {
+                timeView.text = formatAppTime(usage[prefs.getAppPackage(index + 1)] ?: 0L)
+                (timeView.layoutParams as FrameLayout.LayoutParams).gravity = timeGravity
+            }
+        }
+    }
+
     private fun hideHomeApps() {
         binding.homeApp1.visibility = View.GONE
         binding.homeApp2.visibility = View.GONE
@@ -446,6 +493,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.homeApp6.visibility = View.GONE
         binding.homeApp7.visibility = View.GONE
         binding.homeApp8.visibility = View.GONE
+        homeAppTimeViews().forEach { it.visibility = View.GONE }
     }
 
     private fun launchAppOrShortcut(

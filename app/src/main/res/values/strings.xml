@@ -199,4 +199,18 @@
     <string name="settings_backup_sub">Export or local data snapshots.</string>
     <string name="settings_default_launcher_sub">Make this your home app.</string>
     <string name="coming_soon">Coming soon</string>
+
+    <!-- Home settings -->
+    <string name="section_layout">Layout</string>
+    <string name="section_widgets_visuals">Widgets &amp; Visuals</string>
+    <string name="section_typography">Typography</string>
+    <string name="home_apps_title">Home Apps</string>
+    <string name="home_apps_count">%1$d apps on the home screen</string>
+    <string name="clock_date_title">Clock &amp; Date</string>
+    <string name="clock_date_on">Clock and date shown</string>
+    <string name="clock_date_date_only">Date only</string>
+    <string name="clock_date_off">Hidden</string>
+    <string name="alignment_title">Alignment</string>
+    <string name="status_bar_sub">Show the system status bar.</string>
+    <string name="bold_font_sub">Use heavier text everywhere.</string>
 </resources>

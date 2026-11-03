@@ -36,8 +36,11 @@ class SettingsMenuFragment : BaseFragment() {
         }
         binding.rowDefaultLauncher.setOnClickListener { viewModel.resetLauncherLiveData.call() }
 
-        // Pages not built yet open the old all-in-one settings; the rest say "coming soon".
-        binding.rowHome.setOnClickListener { openLegacySettings() }
+        binding.rowHome.setOnClickListener {
+            findNavController().navigate(R.id.action_settingsMenu_to_homeSettings)
+        }
+        // Temporary: long press the title to reach options that have not moved to a new page yet.
+        binding.title.setOnLongClickListener { openLegacySettings(); true }
         listOf(
             binding.rowDrawer, binding.rowGestures, binding.rowWallpaper, binding.rowLanguage,
             binding.rowTheme, binding.rowTransparency, binding.rowBackup,

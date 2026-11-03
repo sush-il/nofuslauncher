@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surfaceBase"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/bar"
+        layout="@layout/include_settings_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="48dp">
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:layout_marginTop="8dp"
+                android:text="@string/section_layout" />
+
+            <LinearLayout style="@style/SettingsGroup">
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowHomeApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_star"
+                    app:rowTitle="@string/home_apps_title" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:text="@string/section_widgets_visuals" />
+
+            <LinearLayout style="@style/SettingsGroup">
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowDateTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_apps"
+                    app:rowTitle="@string/clock_date_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowAlignment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_align"
+                    app:rowTitle="@string/alignment_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowStatusBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_transparency"
+                    app:rowSubtitle="@string/status_bar_sub"
+                    app:rowTitle="@string/notification_bar" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:text="@string/section_typography" />
+
+            <LinearLayout style="@style/SettingsGroup">
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowBold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_text"
+                    app:rowSubtitle="@string/bold_font_sub"
+                    app:rowTitle="@string/bold_font" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowTextSize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_text"
+                    app:rowTitle="@string/text_size" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -47,6 +47,13 @@
         android:label="SettingsMenuFragment"
         tools:layout="@layout/fragment_settings_menu">
         <action
+            android:id="@+id/action_settingsMenu_to_homeSettings"
+            app:destination="@id/homeSettingsFragment"
+            app:enterAnim="@anim/fade_enter"
+            app:exitAnim="@anim/fade_exit"
+            app:popEnterAnim="@anim/fade_enter"
+            app:popExitAnim="@anim/fade_exit" />
+        <action
             android:id="@+id/action_settingsMenu_to_legacySettings"
             app:destination="@id/legacySettingsFragment"
             app:enterAnim="@anim/fade_enter"
@@ -54,6 +61,12 @@
             app:popEnterAnim="@anim/fade_enter"
             app:popExitAnim="@anim/fade_exit" />
     </fragment>
+
+    <fragment
+        android:id="@+id/homeSettingsFragment"
+        android:name="app.olauncher.ui.HomeSettingsFragment"
+        android:label="HomeSettingsFragment"
+        tools:layout="@layout/fragment_settings_home" />
 
     <!-- Temporary: the old all-in-one page, until its options move into the new sub pages -->
     <fragment

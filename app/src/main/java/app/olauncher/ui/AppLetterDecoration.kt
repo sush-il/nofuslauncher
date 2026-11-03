@@ -37,9 +37,10 @@ class AppLetterDecoration(
             recyclerView.invalidateItemDecorations()
         }
 
-    /** First letter of the app at [position], or null for rows that get no letter. */
+    /** Header text above the row at [position]: a letter, "FOLDERS", or null for rows that get none. */
     fun letterAt(position: Int): String? {
         val app = adapter.appFilteredList.getOrNull(position) ?: return null
+        if (app is AppModel.FolderRow) return "FOLDERS"
         if (app is AppModel.PrivateSpaceHeader || app.appLabel.isBlank()) return null
         val first = app.appLabel.trim().first()
         return if (first.isLetter()) first.uppercaseChar().toString() else "#"

@@ -32,6 +32,13 @@
         android:label="app_list_fragment"
         tools:layout="@layout/fragment_app_drawer">
         <action
+            android:id="@+id/action_appList_to_folder"
+            app:destination="@id/appListFragment"
+            app:enterAnim="@anim/fade_enter"
+            app:exitAnim="@anim/fade_exit"
+            app:popEnterAnim="@anim/fade_enter"
+            app:popExitAnim="@anim/fade_exit" />
+        <action
             android:id="@+id/action_appListFragment_to_settingsFragment2"
             app:destination="@id/settingsFragment"
             app:enterAnim="@anim/fade_enter"
@@ -102,6 +109,13 @@
         android:label="DrawerSettingsFragment"
         tools:layout="@layout/fragment_settings_drawer">
         <action
+            android:id="@+id/action_drawerSettings_to_folders"
+            app:destination="@id/foldersSettingsFragment"
+            app:enterAnim="@anim/fade_enter"
+            app:exitAnim="@anim/fade_exit"
+            app:popEnterAnim="@anim/fade_enter"
+            app:popExitAnim="@anim/fade_exit" />
+        <action
             android:id="@+id/action_drawerSettings_to_appList"
             app:destination="@id/appListFragment"
             app:enterAnim="@anim/fade_enter"
@@ -109,6 +123,26 @@
             app:popEnterAnim="@anim/fade_enter"
             app:popExitAnim="@anim/fade_exit" />
     </fragment>
+
+    <fragment
+        android:id="@+id/foldersSettingsFragment"
+        android:name="app.olauncher.ui.FoldersSettingsFragment"
+        android:label="FoldersSettingsFragment"
+        tools:layout="@layout/fragment_settings_folders">
+        <action
+            android:id="@+id/action_folders_to_edit"
+            app:destination="@id/folderEditFragment"
+            app:enterAnim="@anim/fade_enter"
+            app:exitAnim="@anim/fade_exit"
+            app:popEnterAnim="@anim/fade_enter"
+            app:popExitAnim="@anim/fade_exit" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/folderEditFragment"
+        android:name="app.olauncher.ui.FolderEditFragment"
+        android:label="FolderEditFragment"
+        tools:layout="@layout/fragment_folder_edit" />
 
     <!-- Temporary: the old all-in-one page, until its options move into the new sub pages -->
     <fragment

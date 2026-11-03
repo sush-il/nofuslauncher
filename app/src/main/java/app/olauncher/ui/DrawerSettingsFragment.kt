@@ -40,6 +40,9 @@ class DrawerSettingsFragment : BaseFragment() {
         binding.rowKeyboard.setCheckedSilently(prefs.autoShowKeyboard)
         binding.rowKeyboard.setOnCheckedChangeListener { prefs.autoShowKeyboard = it }
 
+        binding.rowFolders.setOnClickListener {
+            findNavController().navigate(R.id.action_drawerSettings_to_folders)
+        }
         binding.rowHidden.setOnClickListener { showHiddenApps() }
         binding.rowDrawerAlign.setOnClickListener { showAlignmentMenu(it) }
         populateAlignment()

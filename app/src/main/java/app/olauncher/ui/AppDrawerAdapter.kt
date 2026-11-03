@@ -23,6 +23,7 @@ import app.olauncher.R
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.databinding.AdapterAppDrawerBinding
+import app.olauncher.databinding.AdapterFolderRowBinding
 import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.formatAppTime
@@ -40,11 +41,13 @@ class AppDrawerAdapter(
     private val appRenameListener: (AppModel, String) -> Unit,
     private val privateSpaceToggleListener: () -> Unit = {},
     private val privateSpaceSettingsListener: () -> Unit = {},
+    private val folderClickListener: (AppModel.FolderRow) -> Unit = {},
 ) : ListAdapter<AppModel, RecyclerView.ViewHolder>(DIFF_CALLBACK), Filterable {
 
     companion object {
         const val VIEW_TYPE_APP = 0
         const val VIEW_TYPE_PRIVATE_HEADER = 1
+        const val VIEW_TYPE_FOLDER = 2
 
         val DIFF_CALLBACK = object : DiffUtil.ItemCallback<AppModel>() {
             override fun areItemsTheSame(oldItem: AppModel, newItem: AppModel): Boolean = when {
@@ -55,6 +58,8 @@ class AppDrawerAdapter(
                     oldItem.identity == newItem.identity
 
                 oldItem is AppModel.PrivateSpaceHeader && newItem is AppModel.PrivateSpaceHeader -> true
+
+                oldItem is AppModel.FolderRow && newItem is AppModel.FolderRow -> oldItem.name == newItem.name
 
                 else -> false
             }
@@ -85,6 +90,7 @@ class AppDrawerAdapter(
     override fun getItemViewType(position: Int): Int {
         return when (appFilteredList.getOrNull(position)) {
             is AppModel.PrivateSpaceHeader -> VIEW_TYPE_PRIVATE_HEADER
+            is AppModel.FolderRow -> VIEW_TYPE_FOLDER
             else -> VIEW_TYPE_APP
         }
     }
@@ -97,6 +103,10 @@ class AppDrawerAdapter(
                     parent,
                     false
                 )
+            )
+
+            VIEW_TYPE_FOLDER -> FolderViewHolder(
+                AdapterFolderRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             )
 
             else -> ViewHolder(
@@ -120,6 +130,12 @@ class AppDrawerAdapter(
                         privateSpaceToggleListener,
                         privateSpaceSettingsListener,
                     )
+                }
+
+                is FolderViewHolder -> {
+                    val folder = appModel as AppModel.FolderRow
+                    val total = usage?.let { map -> folder.appIds.sumOf { map[it.substringBefore("|")] ?: 0L } }
+                    holder.bind(folder, total, appLabelGravity, folderClickListener)
                 }
 
                 is ViewHolder -> holder.bind(
@@ -150,7 +166,7 @@ class AppDrawerAdapter(
 
                 val appFilteredList = (if (charSearch.isNullOrBlank()) appsList
                 else appsList.filter { app ->
-                    app !is AppModel.PrivateSpaceHeader && appLabelMatches(app.appLabel, charSearch)
+                    app !is AppModel.PrivateSpaceHeader && app !is AppModel.FolderRow && appLabelMatches(app.appLabel, charSearch)
                 } as MutableList<AppModel>)
 
                 val filterResults = FilterResults()
@@ -213,6 +229,29 @@ class AppDrawerAdapter(
     fun launchFirstInList() {
         val first = appFilteredList.firstOrNull { it !is AppModel.PrivateSpaceHeader && it.appPackage.isNotEmpty() }
         if (first != null) appClickListener(first)
+    }
+
+    class FolderViewHolder(private val binding: AdapterFolderRowBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(
+            folder: AppModel.FolderRow,
+            totalMillis: Long?,
+            labelGravity: Int,
+            clickListener: (AppModel.FolderRow) -> Unit,
+        ) = with(binding) {
+            val title = SpannableStringBuilder(folder.name)
+            if (totalMillis != null) {
+                val start = title.length
+                title.append("  ").append(formatAppTime(totalMillis))
+                title.setSpan(RelativeSizeSpan(0.55f), start, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                title.setSpan(
+                    ForegroundColorSpan(root.context.getColor(R.color.textOnSurfaceMuted)),
+                    start, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            folderTitle.text = title
+            folderTitle.gravity = labelGravity
+            folderTitle.setOnClickListener { clickListener(folder) }
+        }
     }
 
     class PrivateSpaceHeaderViewHolder(private val binding: AdapterPrivateSpaceHeaderBinding) :

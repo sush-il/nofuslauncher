@@ -236,4 +236,20 @@
     <string name="hidden_apps_sub">Hide apps entirely from the app drawer.</string>
     <string name="drawer_align_title">App List Alignment</string>
     <string name="search_apps_hint">Search apps…</string>
+    <!-- Folders -->
+    <string name="folders_title">App Folders</string>
+    <string name="folders_sub">Create folders and manage categorization</string>
+    <string name="folder_add">Add Folder</string>
+    <string name="folder_add_sub">Group apps under a name.</string>
+    <string name="folder_edit">Edit Folder</string>
+    <string name="folder_name_hint">Folder name</string>
+    <string name="folder_apps_header">Apps</string>
+    <string name="folder_save">Save</string>
+    <string name="folder_delete">Delete</string>
+    <string name="folder_name_needed">Give the folder a name</string>
+    <string name="folder_name_taken">A folder with that name exists</string>
+    <plurals name="folder_app_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
 </resources>

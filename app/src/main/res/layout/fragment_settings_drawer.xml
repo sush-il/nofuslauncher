@@ -24,9 +24,21 @@
             android:paddingHorizontal="20dp"
             android:paddingBottom="48dp">
 
+            <LinearLayout
+                style="@style/SettingsGroup"
+                android:layout_marginTop="8dp">
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowFolders"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_folder"
+                    app:rowSubtitle="@string/folders_sub"
+                    app:rowTitle="@string/folders_title" />
+            </LinearLayout>
+
             <TextView
                 style="@style/SettingsSectionHeader"
-                android:layout_marginTop="8dp"
                 android:text="@string/section_search" />
 
             <LinearLayout style="@style/SettingsGroup">

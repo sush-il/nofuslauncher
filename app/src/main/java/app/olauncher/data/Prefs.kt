@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.view.Gravity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
+import org.json.JSONArray
+import org.json.JSONObject
 
 class Prefs(context: Context) {
     private val PREFS_FILENAME = "app.olauncher"
@@ -44,6 +46,7 @@ class Prefs(context: Context) {
     private val SHOWN_ON_DAY_OF_YEAR = "SHOWN_ON_DAY_OF_YEAR"
     private val DOT_MATRIX_CLOCK = "DOT_MATRIX_CLOCK"
     private val SHOW_APP_USAGE = "SHOW_APP_USAGE"
+    private val FOLDERS = "FOLDERS"
     private val HOME_APP_DOTS = "HOME_APP_DOTS"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
@@ -230,6 +233,23 @@ class Prefs(context: Context) {
     var dotMatrixClock: Boolean
         get() = prefs.getBoolean(DOT_MATRIX_CLOCK, false)
         set(value) = prefs.edit { putBoolean(DOT_MATRIX_CLOCK, value) }
+
+    var folders: List<AppFolder>
+        get() = try {
+            val array = JSONArray(prefs.getString(FOLDERS, "[]"))
+            List(array.length()) { i ->
+                val obj = array.getJSONObject(i)
+                val apps = obj.getJSONArray("apps")
+                AppFolder(obj.getString("name"), (0 until apps.length()).map { apps.getString(it) }.toSet())
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+        set(value) {
+            val array = JSONArray()
+            value.forEach { array.put(JSONObject().put("name", it.name).put("apps", JSONArray(it.apps.toList()))) }
+            prefs.edit { putString(FOLDERS, array.toString()) }
+        }
 
     var showAppUsage: Boolean
         get() = prefs.getBoolean(SHOW_APP_USAGE, false)

@@ -49,6 +49,12 @@ class SettingsRow @JvmOverloads constructor(
         }
     }
 
+    fun setTitle(text: CharSequence?) {
+        title.text = text
+    }
+
+    fun setIcon(@androidx.annotation.DrawableRes resId: Int) = icon.setImageResource(resId)
+
     fun setSubtitle(text: CharSequence?) {
         subtitle.text = text
         subtitle.visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE

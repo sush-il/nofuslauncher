@@ -14,6 +14,7 @@ import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
+import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.Recycler
 import app.olauncher.MainViewModel
 import app.olauncher.R
+import app.olauncher.data.AppFolder
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
@@ -49,6 +51,7 @@ class AppDrawerFragment : BaseFragment() {
     private var letterPositions: Map<String, Int> = emptyMap()
 
     private var flag = Constants.FLAG_LAUNCH_APP
+    private var folderName: String? = null
     private var canRename = false
     private var currentAppList: List<AppModel>? = null
     private var currentPrivateSpaceApps: List<AppModel>? = null
@@ -74,6 +77,7 @@ class AppDrawerFragment : BaseFragment() {
         arguments?.let {
             flag = it.getInt(Constants.Key.FLAG, Constants.FLAG_LAUNCH_APP)
             canRename = it.getBoolean(Constants.Key.RENAME, false)
+            folderName = it.getString(Constants.Key.FOLDER_NAME)
         }
 
         initViews()
@@ -84,7 +88,9 @@ class AppDrawerFragment : BaseFragment() {
     }
 
     private fun initViews() {
-        if (flag == Constants.FLAG_HIDDEN_APPS)
+        if (folderName != null)
+            binding.search.queryHint = folderName
+        else if (flag == Constants.FLAG_HIDDEN_APPS)
             binding.search.queryHint = getString(R.string.hidden_apps)
         else if (flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_CALENDAR_APP)
             binding.search.queryHint = "Please select an app"
@@ -174,7 +180,7 @@ class AppDrawerFragment : BaseFragment() {
             },
             appDeleteListener = { appModel ->
                 when (appModel) {
-                    is AppModel.PrivateSpaceHeader -> {}
+                    is AppModel.PrivateSpaceHeader, is AppModel.FolderRow -> {}
                     is AppModel.PinnedShortcut ->
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
                             requireContext().deletePinnedShortcut(
@@ -240,6 +246,12 @@ class AppDrawerFragment : BaseFragment() {
             privateSpaceSettingsListener = {
                 viewModel.openPrivateSpaceSettings()
                 findNavController().popBackStack(R.id.mainFragment, false)
+            },
+            folderClickListener = { folder ->
+                findNavController().navigate(
+                    R.id.action_appList_to_folder,
+                    bundleOf(Constants.Key.FOLDER_NAME to folder.name)
+                )
             }
         )
 
@@ -293,6 +305,7 @@ class AppDrawerFragment : BaseFragment() {
         val positions = linkedMapOf<String, Int>()
         for (i in adapter.appFilteredList.indices) {
             val letter = letterDecoration.letterAt(i) ?: continue
+            if (letter.length > 1) continue // "FOLDERS" is a header, not a letter to jump to
             positions.putIfAbsent(letter, i)
         }
         letterPositions = positions
@@ -336,7 +349,17 @@ class AppDrawerFragment : BaseFragment() {
 
     private fun updateCombinedAppList() {
         val apps = currentAppList ?: return
+        val folder = folderName?.let { name -> prefs.folders.firstOrNull { it.name == name } }
+        if (folderName != null) {
+            // Folder view: only the apps in this folder (plus the empty bottom-padding row the adapter adds).
+            val inside = apps.filter { AppFolder.appId(it.appPackage, it.user) in (folder?.apps ?: emptySet()) }
+            adapter.setAppList(inside.toMutableList())
+            adapter.filter.filter(binding.search.query)
+            return
+        }
         val combined = apps.toMutableList()
+        if (flag == Constants.FLAG_LAUNCH_APP)
+            combined.addAll(0, prefs.folders.map { AppModel.FolderRow(it.name, it.apps) })
 
         if (flag == Constants.FLAG_LAUNCH_APP && currentPrivateSpaceAvailable) {
             combined.add(AppModel.PrivateSpaceHeader(isLocked = currentPrivateSpaceLocked))

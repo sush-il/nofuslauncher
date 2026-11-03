@@ -21,7 +21,6 @@ import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.createDialog
 import app.olauncher.helper.hideStatusBar
 import app.olauncher.helper.isTablet
-import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showStatusBar
 import app.olauncher.helper.showToast
 
@@ -48,23 +47,19 @@ class HomeSettingsFragment : BaseFragment() {
         binding.bar.backButton.setOnClickListener { findNavController().popBackStack() }
 
         populateAll()
-        binding.rowHomeApps.setOnClickListener { showHomeAppsNumMenu(it) }
-        binding.rowDateTime.setOnClickListener { showDateTimeMenu(it) }
-        binding.rowAlignment.setOnClickListener { showAlignmentMenu(it) }
-        binding.rowClockAlignment.setOnClickListener { anchor ->
-            anchor.showPopupMenu(configure = { menu ->
-                menu.add(0, 0, 0, R.string.left)
-                menu.add(0, 1, 1, R.string.center)
-                menu.add(0, 2, 2, R.string.right)
-            }) { item ->
-                prefs.clockAlignment = when (item.itemId) {
-                    0 -> Gravity.START
-                    2 -> Gravity.END
-                    else -> Gravity.CENTER
-                }
+        binding.rowHomeApps.setOnClickListener { showHomeAppsNumMenu() }
+        binding.rowDateTime.setOnClickListener { showDateTimeMenu() }
+        binding.rowAlignment.setOnClickListener { showAlignmentMenu() }
+        binding.rowClockAlignment.setOnClickListener {
+            ChoiceSheet(
+                requireActivity(), getString(R.string.clock_alignment_title),
+                listOf(getString(R.string.left), getString(R.string.center), getString(R.string.right)),
+                checked = setOf(gravityIndex(prefs.clockAlignment)),
+            ) { index ->
+                prefs.clockAlignment = gravityOf(index)
                 populateClockAlignment()
                 viewModel.toggleDateTime() // home redraws the clock
-            }
+            }.show()
         }
         binding.rowTypography.setOnClickListener { findNavController().navigate(R.id.action_homeSettings_to_fonts) }
 
@@ -147,24 +142,36 @@ class HomeSettingsFragment : BaseFragment() {
         )
     )
 
-    private fun showHomeAppsNumMenu(anchor: View) {
-        anchor.showPopupMenu(configure = { menu ->
-            for (num in 0..8) menu.add(Menu.NONE, num, num, num.toString())
-        }) { item ->
-            prefs.homeAppsNum = item.itemId
-            populateHomeApps()
-            viewModel.refreshHome(true)
-        }
+    private fun gravityIndex(gravity: Int) = when (gravity) {
+        Gravity.CENTER -> 1
+        Gravity.END -> 2
+        else -> 0
     }
 
-    private fun showDateTimeMenu(anchor: View) {
-        anchor.showPopupMenu(R.menu.date_time) { item ->
-            when (item.itemId) {
-                R.id.dateTimeOn -> setDateTime(Constants.DateTime.ON)
-                R.id.dateTimeOff -> setDateTime(Constants.DateTime.OFF)
-                R.id.dateOnly -> setDateTime(Constants.DateTime.DATE_ONLY)
-            }
-        }
+    private fun gravityOf(index: Int) = when (index) {
+        1 -> Gravity.CENTER
+        2 -> Gravity.END
+        else -> Gravity.START
+    }
+
+    private fun showHomeAppsNumMenu() {
+        ChoiceSheet(
+            requireActivity(), getString(R.string.home_apps_title), (0..8).map { it.toString() },
+            checked = setOf(prefs.homeAppsNum), grid = true,
+        ) { num ->
+            prefs.homeAppsNum = num
+            populateHomeApps()
+            viewModel.refreshHome(true)
+        }.show()
+    }
+
+    private fun showDateTimeMenu() {
+        val modes = listOf(Constants.DateTime.ON, Constants.DateTime.DATE_ONLY, Constants.DateTime.OFF)
+        ChoiceSheet(
+            requireActivity(), getString(R.string.clock_date_title),
+            listOf(getString(R.string.clock_date_on), getString(R.string.clock_date_date_only), getString(R.string.clock_date_off)),
+            checked = setOf(modes.indexOf(prefs.dateTimeVisibility).coerceAtLeast(0)),
+        ) { index -> setDateTime(modes[index]) }.show()
     }
 
     private fun setDateTime(selected: Int) {
@@ -173,22 +180,17 @@ class HomeSettingsFragment : BaseFragment() {
         viewModel.toggleDateTime()
     }
 
-    private fun showAlignmentMenu(anchor: View) {
-        anchor.showPopupMenu(
-            R.menu.alignment,
-            configure = { menu ->
-                menu.findItem(R.id.alignmentBottom).setTitle(
-                    if (prefs.homeBottomAlignment) R.string.bottom_on else R.string.bottom_off
-                )
-            }
-        ) { item ->
-            when (item.itemId) {
-                R.id.alignmentLeft -> viewModel.updateHomeAlignment(Gravity.START)
-                R.id.alignmentCenter -> viewModel.updateHomeAlignment(Gravity.CENTER)
-                R.id.alignmentRight -> viewModel.updateHomeAlignment(Gravity.END)
-                R.id.alignmentBottom -> toggleBottomAlignment()
-            }
-        }
+    private fun showAlignmentMenu() {
+        ChoiceSheet(
+            requireActivity(), getString(R.string.alignment_title),
+            listOf(
+                getString(R.string.left), getString(R.string.center), getString(R.string.right),
+                getString(if (prefs.homeBottomAlignment) R.string.bottom_on else R.string.bottom_off),
+            ),
+            checked = setOf(gravityIndex(prefs.homeAlignment)),
+        ) { index ->
+            if (index == 3) toggleBottomAlignment() else viewModel.updateHomeAlignment(gravityOf(index))
+        }.show()
     }
 
     private fun toggleBottomAlignment() {

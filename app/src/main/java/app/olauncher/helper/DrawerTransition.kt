@@ -14,9 +14,9 @@ object DrawerTransition {
             1 -> builder.setEnterAnim(R.anim.fade_enter).setExitAnim(R.anim.fade_exit)
                 .setPopEnterAnim(R.anim.fade_enter).setPopExitAnim(R.anim.fade_exit)
 
-            // The drawer slides up while home fades away (no app names left showing above it), and the reverse on close
-            2 -> builder.setEnterAnim(R.anim.drawer_slide_up_enter).setExitAnim(R.anim.home_fade_out)
-                .setPopEnterAnim(R.anim.home_fade_in).setPopExitAnim(R.anim.drawer_slide_down_exit)
+            // The original look: the drawer fades in while home fades out and drifts up a touch
+            2 -> builder.setEnterAnim(R.anim.fade_enter).setExitAnim(R.anim.slide_out_top)
+                .setPopEnterAnim(R.anim.slide_in_top).setPopExitAnim(R.anim.fade_exit)
 
             else -> builder.setEnterAnim(R.anim.none).setExitAnim(R.anim.none)
                 .setPopEnterAnim(R.anim.none).setPopExitAnim(R.anim.none)

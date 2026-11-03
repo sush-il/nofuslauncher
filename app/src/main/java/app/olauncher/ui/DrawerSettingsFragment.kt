@@ -14,7 +14,6 @@ import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentSettingsDrawerBinding
 import app.olauncher.helper.DrawerTransition
-import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showToast
 
 /** App drawer options: keyboard, hidden apps, label alignment. */
@@ -48,14 +47,15 @@ class DrawerSettingsFragment : BaseFragment() {
 
         binding.rowStrip.setCheckedSilently(prefs.showAzStrip)
         binding.rowStrip.setOnCheckedChangeListener { prefs.showAzStrip = it }
-        binding.rowStripSide.setOnClickListener { anchor ->
-            anchor.showPopupMenu(configure = { menu ->
-                menu.add(0, 0, 0, R.string.side_left)
-                menu.add(0, 1, 1, R.string.side_right)
-            }) { item ->
-                prefs.stripOnLeft = item.itemId == 0
+        binding.rowStripSide.setOnClickListener {
+            ChoiceSheet(
+                requireActivity(), getString(R.string.strip_side_title),
+                listOf(getString(R.string.side_left), getString(R.string.side_right)),
+                checked = setOf(if (prefs.stripOnLeft) 0 else 1),
+            ) { index ->
+                prefs.stripOnLeft = index == 0
                 populateStripSide()
-            }
+            }.show()
         }
         populateStripSide()
 
@@ -71,16 +71,18 @@ class DrawerSettingsFragment : BaseFragment() {
             viewModel.getAppList()
         }
 
-        binding.rowTransition.setOnClickListener { anchor ->
-            anchor.showPopupMenu(configure = { menu ->
-                DrawerTransition.labels.forEachIndexed { i, label -> menu.add(0, i, i, label) }
-            }) { item ->
-                prefs.drawerTransition = item.itemId
+        binding.rowTransition.setOnClickListener {
+            ChoiceSheet(
+                requireActivity(), getString(R.string.transition_title),
+                DrawerTransition.labels.map { getString(it) },
+                checked = setOf(prefs.drawerTransition.coerceIn(0, 2)),
+            ) { index ->
+                prefs.drawerTransition = index
                 populateTransition()
-            }
+            }.show()
         }
         populateTransition()
-        binding.rowDrawerAlign.setOnClickListener { showAlignmentMenu(it) }
+        binding.rowDrawerAlign.setOnClickListener { showAlignmentMenu() }
         populateAlignment()
     }
 
@@ -96,15 +98,16 @@ class DrawerSettingsFragment : BaseFragment() {
         )
     }
 
-    private fun showAlignmentMenu(anchor: View) {
-        anchor.showPopupMenu(R.menu.alignment, configure = { it.removeItem(R.id.alignmentBottom) }) { item ->
-            prefs.appLabelAlignment = when (item.itemId) {
-                R.id.alignmentCenter -> Gravity.CENTER
-                R.id.alignmentRight -> Gravity.END
-                else -> Gravity.START
-            }
+    private fun showAlignmentMenu() {
+        val values = listOf(Gravity.START, Gravity.CENTER, Gravity.END)
+        ChoiceSheet(
+            requireActivity(), getString(R.string.drawer_align_title),
+            listOf(getString(R.string.left), getString(R.string.center), getString(R.string.right)),
+            checked = setOf(values.indexOf(prefs.appLabelAlignment).coerceAtLeast(0)),
+        ) { index ->
+            prefs.appLabelAlignment = values[index]
             populateAlignment()
-        }
+        }.show()
     }
 
     private fun populateStripSide() = binding.rowStripSide.setSubtitle(

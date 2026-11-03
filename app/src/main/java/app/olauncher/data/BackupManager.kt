@@ -109,7 +109,7 @@ object BackupManager {
         fun run(block: () -> Unit) = try { block() } catch (e: Exception) { e.printStackTrace() }
 
         if (data.has("favoriteApps")) run {
-            val apps = data.getJSONArray("favoriteApps").strings().take(8).mapNotNull { resolveApp(context, it) }
+            val apps = data.getJSONArray("favoriteApps").strings().distinct().take(8).mapNotNull { resolveApp(context, it) }
             for (slot in 1..8) {
                 val app = apps.getOrNull(slot - 1)
                 if (app != null) prefs.setHomeApp(slot, app.label, app.pkg, app.className, user)

@@ -27,6 +27,27 @@
         android:textColorHint="?attr/textOnSurfaceMuted"
         android:textSize="18sp" />
 
+    <EditText
+        android:id="@+id/folderSearch"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_search_pill"
+        android:drawablePadding="12dp"
+        android:drawableStart="@drawable/ic_search"
+        android:drawableTint="?attr/textOnSurfaceMuted"
+        android:fontFamily="?attr/mainFontFamily"
+        android:hint="@string/search_apps_hint"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:textColor="?attr/textOnSurface"
+        android:textColorHint="?attr/textOnSurfaceMuted"
+        android:textSize="15sp" />
+
     <TextView
         style="@style/SettingsSectionHeader"
         android:layout_marginStart="24dp"

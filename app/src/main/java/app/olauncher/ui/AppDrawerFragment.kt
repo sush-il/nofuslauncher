@@ -213,6 +213,13 @@ class AppDrawerFragment : BaseFragment() {
     }
 
     private fun onAppClicked(appModel: AppModel) {
+        // Picking an app for a home slot: not one that is already on home in another slot
+        if (flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_HOME_APP_8 && appModel.appPackage.isNotEmpty() &&
+            prefs.homeSlotOf(appModel.appPackage, appModel.user.toString(), ignoreSlot = flag) != 0
+        ) {
+            requireContext().showToast(getString(R.string.already_on_home))
+            return
+        }
         // Opening this launcher itself would just land on home, so show its settings instead
         if (flag == Constants.FLAG_LAUNCH_APP && appModel.appPackage == BuildConfig.APPLICATION_ID) {
             folderSheet?.dismiss()
@@ -267,13 +274,20 @@ class AppDrawerFragment : BaseFragment() {
         val isApp = appModel is AppModel.App
         val inFolder = openFolder != null
         val launching = flag == Constants.FLAG_LAUNCH_APP
+        val onHomeSlot = prefs.homeSlotOf(appModel.appPackage, appModel.user.toString())
 
         val usage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && ctx.appUsagePermissionGranted())
             viewModel.appUsageToday.value?.get(appModel.appPackage) ?: 0L
         else null
 
         val actions = AppActions(
-            addToHome = if (launching) { anchor -> showHomeSlotPicker(appModel, anchor) } else null,
+            // An app can only be on the home screen once: if it already is, the button removes it instead
+            addToHome = if (launching && onHomeSlot == 0) { _ -> showHomeSlotPicker(appModel) } else null,
+            removeFromHome = if (launching && onHomeSlot != 0) ({
+                prefs.setHomeApp(onHomeSlot, "", "", "", "")
+                viewModel.refreshHome(false)
+                requireContext().showToast(getString(R.string.removed_from_home))
+            }) else null,
             hide = if (isApp) ({ hideApp(appModel) }) else null,
             hideLabel = if (flag == Constants.FLAG_HIDDEN_APPS) R.string.sheet_unhide_app else R.string.sheet_hide_app,
             folder = if (launching && isApp) { anchor -> showFolderPicker(appModel, anchor) } else null,
@@ -304,21 +318,20 @@ class AppDrawerFragment : BaseFragment() {
         sheet = AppActionsDialog(requireActivity(), appModel, usage, actions).also { it.show() }
     }
 
-    private fun showHomeSlotPicker(appModel: AppModel, anchor: View) {
-        anchor.showPopupMenu(configure = { menu ->
-            for (slot in 1..8) {
-                val current = prefs.getAppName(slot).ifBlank { getString(R.string.slot_empty) }
-                menu.add(Menu.NONE, slot, slot, "$slot   $current")
-            }
-        }) { item ->
-            val slot = item.itemId
+    private fun showHomeSlotPicker(appModel: AppModel) {
+        val labels = (1..8).map { slot ->
+            val current = prefs.getAppName(slot).ifBlank { getString(R.string.slot_empty) }
+            "$slot   $current"
+        }
+        ChoiceSheet(requireActivity(), getString(R.string.sheet_add_to_home), labels) { index ->
+            val slot = index + 1
             viewModel.selectedApp(appModel, slot) // FLAG_SET_HOME_APP_n equals the slot number
             val grew = slot > prefs.homeAppsNum
             if (grew) prefs.homeAppsNum = slot
             viewModel.refreshHome(grew)
             requireContext().showToast(getString(R.string.added_to_home))
             sheet?.dismiss()
-        }
+        }.show()
     }
 
     private fun openScreenTimeApp() {
@@ -386,7 +399,7 @@ class AppDrawerFragment : BaseFragment() {
             return
         }
         FolderMenu.show(
-            anchor, prefs, appModel,
+            requireActivity(), prefs, appModel,
             onToggle = { name, added ->
                 sheet?.dismiss()
                 updateCombinedAppList()

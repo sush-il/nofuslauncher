@@ -668,6 +668,14 @@ class Prefs(context: Context) {
 
     fun clearRenameLabels() = prefs.edit { renameLabels().keys.forEach { remove(it) } }
 
+    /** The home slot (1-8) holding this app, or 0 if it is not on the home screen. */
+    fun homeSlotOf(appPackage: String, user: String, ignoreSlot: Int = 0): Int {
+        for (slot in 1..8) {
+            if (slot != ignoreSlot && !getIsShortcut(slot) && getAppPackage(slot) == appPackage && getAppUser(slot) == user) return slot
+        }
+        return 0
+    }
+
     fun getAppName(location: Int): String {
         return when (location) {
             1 -> prefs.getString(APP_NAME_1, "").toString()

@@ -95,8 +95,9 @@
             android:layout_width="64dp"
             android:layout_height="match_parent"
             android:layout_gravity="end"
-            android:gravity="center_vertical"
-            android:orientation="vertical">
+            android:gravity="bottom"
+            android:orientation="vertical"
+            android:paddingBottom="6dp">
 
             <app.olauncher.ui.AlphabetRailView
                 android:id="@+id/alphabetRail"

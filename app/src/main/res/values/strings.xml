@@ -304,7 +304,7 @@
     <string name="transition_title">Transition Style</string>
     <string name="transition_instant">Instant</string>
     <string name="transition_fade">Fade</string>
-    <string name="transition_slide">Slide up</string>
+    <string name="transition_slide">Swipe up</string>
     <string name="total_screen_time_title">Screen Time Widget</string>
     <string name="total_screen_time_sub">Show today\'s total on the home screen.</string>
     <!-- Transparency and backup -->
@@ -342,4 +342,6 @@
     <string name="sheet_remove_from_home">Remove from home</string>
     <string name="sheet_change_app">Change app</string>
     <string name="home_empty_hint">Swipe up to see all your apps.\nLong press one to add it to home.</string>
+    <string name="already_on_home">Already on your home screen</string>
+    <string name="removed_from_home">Removed from home</string>
 </resources>

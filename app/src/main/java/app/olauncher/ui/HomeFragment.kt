@@ -486,10 +486,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         val timeOnLeft = prefs.homeAlignment == Gravity.END
 
         homeAppViews().forEachIndexed { index, appView ->
-            (appView.layoutParams as FrameLayout.LayoutParams).apply {
-                marginStart = if (timeOnLeft) reserve else 0
-                marginEnd = if (timeOnLeft) 0 else reserve
-            }
+            // Padding, not margin: the label spans the whole row so a long press works anywhere on it
+            appView.setPaddingRelative(if (timeOnLeft) reserve else 0, appView.paddingTop, if (timeOnLeft) 0 else reserve, appView.paddingBottom)
             appView.maxLines = 1
             appView.ellipsize = android.text.TextUtils.TruncateAt.END
             appView.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null)
@@ -744,7 +742,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             hideLabel = R.string.sheet_hide_app,
             folder = { anchor ->
                 FolderMenu.show(
-                    anchor, prefs, app,
+                    requireActivity(), prefs, app,
                     onToggle = { name, added ->
                         dialog?.dismiss()
                         ctx.showToast(getString(if (added) R.string.folder_added else R.string.folder_removed, name))

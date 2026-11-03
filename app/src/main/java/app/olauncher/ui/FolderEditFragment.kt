@@ -16,6 +16,7 @@ import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentFolderEditBinding
+import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.showToast
 
 /** Create or edit one folder: a name and a checklist of apps. */
@@ -29,6 +30,8 @@ class FolderEditFragment : BaseFragment() {
     private var originalName: String? = null
     private val selected = mutableSetOf<String>()
     private var apps: List<AppModel.App> = emptyList()
+    private var shown: List<AppModel.App> = emptyList()
+    private var query = ""
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentFolderEditBinding.inflate(inflater, container, false)
@@ -60,15 +63,30 @@ class FolderEditFragment : BaseFragment() {
         binding.appsList.adapter = AppsAdapter()
         viewModel.appList.observe(viewLifecycleOwner) { list ->
             apps = list.orEmpty().filterIsInstance<AppModel.App>().filter { it.appLabel.isNotBlank() }
-            binding.appsList.adapter?.notifyDataSetChanged()
+            applyFilter()
         }
         viewModel.getAppList()
+        binding.folderSearch.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(text: android.text.Editable?) {
+                query = text?.toString().orEmpty().trim()
+                applyFilter()
+            }
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
 
         binding.saveButton.setOnClickListener { save() }
         binding.deleteButton.setOnClickListener {
             prefs.folders = prefs.folders.filterNot { it.name == originalName }
             leave()
         }
+    }
+
+    // Ticks are kept in [selected], so they survive while the list is narrowed by the search
+    private fun applyFilter() {
+        shown = if (query.isEmpty()) apps else apps.filter { appLabelMatches(it.appLabel, query) }
+        binding.appsList.adapter?.notifyDataSetChanged()
     }
 
     private fun save() {
@@ -110,10 +128,10 @@ class FolderEditFragment : BaseFragment() {
             LayoutInflater.from(parent.context).inflate(R.layout.item_folder_app, parent, false) as CheckBox
         )
 
-        override fun getItemCount() = apps.size
+        override fun getItemCount() = shown.size
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
-            val app = apps[position]
+            val app = shown[position]
             val id = AppFolder.appId(app.appPackage, app.user)
             holder.box.setOnCheckedChangeListener(null)
             holder.box.text = app.appLabel

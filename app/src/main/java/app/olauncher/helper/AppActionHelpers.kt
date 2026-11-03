@@ -2,8 +2,6 @@ package app.olauncher.helper
 
 import android.content.Context
 import android.content.Intent
-import android.view.Menu
-import android.view.View
 import app.olauncher.R
 import app.olauncher.data.AppFolder
 import app.olauncher.data.AppModel
@@ -28,34 +26,31 @@ fun Context.openScreenTimeApp(): Boolean {
 }
 
 /**
- * The popup behind the "folder" button of an app sheet: your folders (a tick = the app is in it) and
+ * The chooser behind the "folder" button of an app sheet: your folders (a tick = the app is in it) and
  * "New folder…". [onToggle] gets the folder name and whether the app was added; [onNewFolder] gets the app id.
  */
 object FolderMenu {
-    private const val NEW_FOLDER = -1
-
     fun show(
-        anchor: View,
+        activity: android.app.Activity,
         prefs: Prefs,
-        app: AppModel,
+        appModel: AppModel,
         onToggle: (folderName: String, added: Boolean) -> Unit,
         onNewFolder: (appId: String) -> Unit,
     ) {
-        val id = AppFolder.appId(app.appPackage, app.user)
+        val id = AppFolder.appId(appModel.appPackage, appModel.user)
         val folders = prefs.folders
-        anchor.showPopupMenu(configure = { menu ->
-            folders.forEachIndexed { i, f -> menu.add(Menu.NONE, i, i, if (id in f.apps) "✓  ${f.name}" else f.name) }
-            menu.add(Menu.NONE, NEW_FOLDER, folders.size, anchor.context.getString(R.string.folder_new_option))
-        }) { item ->
-            if (item.itemId == NEW_FOLDER) onNewFolder(id)
+        val labels = folders.map { it.name } + activity.getString(R.string.folder_new_option)
+        val inside = folders.mapIndexedNotNull { i, f -> if (id in f.apps) i else null }.toSet()
+        app.olauncher.ui.ChoiceSheet(activity, activity.getString(R.string.folders_title), labels, checked = inside) { index ->
+            if (index == folders.size) onNewFolder(id)
             else {
-                val target = folders[item.itemId]
+                val target = folders[index]
                 val adding = id !in target.apps
                 prefs.folders = prefs.folders.map {
                     if (it.name == target.name) it.copy(apps = if (adding) it.apps + id else it.apps - id) else it
                 }
                 onToggle(target.name, adding)
             }
-        }
+        }.show()
     }
 }

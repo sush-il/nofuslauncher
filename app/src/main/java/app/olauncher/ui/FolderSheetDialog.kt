@@ -82,7 +82,9 @@ class FolderSheetDialog(
         // Grow with the number of apps, up to about half the screen, then scroll
         val screen = activity.resources.displayMetrics.heightPixels
         val maxList = (screen * 0.5f - 120 * density).toInt()
-        binding.folderApps.layoutParams.height = minOf((apps.size * 56 * density).toInt(), maxList)
+        // At least four rows tall, so a folder with two apps still opens high enough to reach comfortably
+        val rows = maxOf(apps.size, 4)
+        binding.folderApps.layoutParams.height = minOf((rows * 56 * density).toInt(), maxList)
         binding.folderApps.requestLayout()
         adapter.notifyDataSetChanged()
     }

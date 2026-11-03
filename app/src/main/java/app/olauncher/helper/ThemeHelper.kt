@@ -39,27 +39,33 @@ fun solidColorIndex(context: Context, prefs: Prefs): Int {
     }
 }
 
-/** Picks a theme: sets light/dark mode, forgets any color override, and rebuilds the screen. */
+/** The pref values for a theme choice. Also used when a backup is restored. */
+fun Prefs.setThemeChoiceValues(choice: Int) {
+    themeChoice = choice
+    solidColor = -1
+    appTheme = when (choice) {
+        ThemeChoice.WHITE -> AppCompatDelegate.MODE_NIGHT_NO
+        ThemeChoice.AUTO -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        else -> AppCompatDelegate.MODE_NIGHT_YES
+    }
+}
+
+/**
+ * Picks a theme for the whole app and rebuilds the screen you are on. MainActivity handles uiMode changes
+ * itself, so AppCompat does not rebuild it when the mode changes: we always do it here, once.
+ */
 fun applyThemeChoice(
     activity: Activity,
     prefs: Prefs,
     choice: Int,
     originX: Float = activity.resources.displayMetrics.widthPixels / 2f,
     originY: Float = activity.resources.displayMetrics.heightPixels / 2f,
+    reopenQuickSettings: Boolean = false,
 ) {
-    ThemeTransition.capture(activity, originX, originY)
-    prefs.themeChoice = choice
-    prefs.solidColor = -1
-    val mode = when (choice) {
-        ThemeChoice.WHITE -> AppCompatDelegate.MODE_NIGHT_NO
-        ThemeChoice.AUTO -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        else -> AppCompatDelegate.MODE_NIGHT_YES
-    }
-    prefs.appTheme = mode
-    val effective = prefs.nightMode()
-    val modeChanged = AppCompatDelegate.getDefaultNightMode() != effective
-    AppCompatDelegate.setDefaultNightMode(effective) // recreates the activity by itself when the mode changes
-    if (!modeChanged) activity.recreate()
+    ThemeTransition.capture(activity, originX, originY, reopenQuickSettings)
+    prefs.setThemeChoiceValues(choice)
+    AppCompatDelegate.setDefaultNightMode(prefs.nightMode())
+    activity.recreate()
 }
 
 /** Wallpaper on: let the system wallpaper show through. Off: paint the window a solid color. */

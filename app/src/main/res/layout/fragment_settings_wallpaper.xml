@@ -56,6 +56,22 @@
                     app:rowSubtitle="@string/immersive_sub"
                     app:rowTitle="@string/immersive_title" />
             </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:text="@string/section_drawer" />
+
+            <LinearLayout style="@style/SettingsGroup">
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowTransparentDrawer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_apps"
+                    app:rowSubtitle="@string/transparent_drawer_sub"
+                    app:rowTitle="@string/transparent_drawer_title" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

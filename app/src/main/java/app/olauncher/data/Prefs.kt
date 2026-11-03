@@ -10,7 +10,6 @@ import org.json.JSONObject
 
 class Prefs(context: Context) {
     private val PREFS_FILENAME = "app.olauncher"
-    private val BACKUP_FORMAT = "nofus-launcher-backup"
 
     private val FIRST_OPEN = "FIRST_OPEN"
     private val FIRST_OPEN_TIME = "FIRST_OPEN_TIME"
@@ -49,6 +48,10 @@ class Prefs(context: Context) {
     private val SHOW_APP_USAGE = "SHOW_APP_USAGE"
     private val FOLDERS = "FOLDERS"
     private val SHOW_AZ_STRIP = "SHOW_AZ_STRIP"
+    private val TRANSPARENT_DRAWER = "TRANSPARENT_DRAWER"
+    private val SWIPE_DOWN_NOTIFICATIONS = "SWIPE_DOWN_NOTIFICATIONS"
+    private val LONG_PRESS_GESTURE = "LONG_PRESS_GESTURE"
+    private val CLOCK_ALIGNMENT = "CLOCK_ALIGNMENT"
     private val STRIP_ON_LEFT = "STRIP_ON_LEFT"
     private val SHOW_GOOGLE_APPS = "SHOW_GOOGLE_APPS"
     private val SHOW_SYSTEM_APPS = "SHOW_SYSTEM_APPS"
@@ -265,6 +268,25 @@ class Prefs(context: Context) {
         get() = prefs.getInt(FONT_CHOICE, 0)
         set(value) = prefs.edit { putInt(FONT_CHOICE, value) }
 
+    /** Drawer lets the wallpaper show through (no grey veil). Only matters with the system wallpaper on. */
+    var transparentAppDrawer: Boolean
+        get() = prefs.getBoolean(TRANSPARENT_DRAWER, true)
+        set(value) = prefs.edit { putBoolean(TRANSPARENT_DRAWER, value) }
+
+    var swipeDownNotifications: Boolean
+        get() = prefs.getBoolean(SWIPE_DOWN_NOTIFICATIONS, true)
+        set(value) = prefs.edit { putBoolean(SWIPE_DOWN_NOTIFICATIONS, value) }
+
+    /** Long press on home opens the quick settings sheet. */
+    var longPressGesture: Boolean
+        get() = prefs.getBoolean(LONG_PRESS_GESTURE, true)
+        set(value) = prefs.edit { putBoolean(LONG_PRESS_GESTURE, value) }
+
+    /** Where the clock and date sit, separate from the app list. Centred by default. */
+    var clockAlignment: Int
+        get() = prefs.getInt(CLOCK_ALIGNMENT, Gravity.CENTER)
+        set(value) = prefs.edit { putInt(CLOCK_ALIGNMENT, value) }
+
     var showAzStrip: Boolean
         get() = prefs.getBoolean(SHOW_AZ_STRIP, true)
         set(value) = prefs.edit { putBoolean(SHOW_AZ_STRIP, value) }
@@ -281,9 +303,9 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean(SHOW_SYSTEM_APPS, true)
         set(value) = prefs.edit { putBoolean(SHOW_SYSTEM_APPS, value) }
 
-    /** How the drawer opens: 0 instant, 1 fade, 2 slide. */
+    /** How the drawer opens: 0 instant, 1 fade, 2 slide up (default). */
     var drawerTransition: Int
-        get() = prefs.getInt(DRAWER_TRANSITION, 0)
+        get() = prefs.getInt(DRAWER_TRANSITION, 2)
         set(value) = prefs.edit { putInt(DRAWER_TRANSITION, value) }
 
     /** Total screen time for today, top right of home. */
@@ -625,53 +647,26 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean(IS_SHORTCUT_SWIPE_RIGHT, false)
         set(value) = prefs.edit { putBoolean(IS_SHORTCUT_SWIPE_RIGHT, value) }
 
-    /** Every saved setting as JSON text, for Backup. Each value keeps its type so it restores exactly. */
-    fun exportJson(): String {
-        val values = JSONObject()
-        prefs.all.forEach { (key, value) ->
-            val entry = JSONObject()
-            when (value) {
-                is Boolean -> entry.put("t", "b").put("v", value)
-                is Int -> entry.put("t", "i").put("v", value)
-                is Long -> entry.put("t", "l").put("v", value)
-                is Float -> entry.put("t", "f").put("v", value.toDouble())
-                is String -> entry.put("t", "s").put("v", value)
-                is Set<*> -> entry.put("t", "set").put("v", JSONArray(value.map { it.toString() }))
-                else -> return@forEach
-            }
-            values.put(key, entry)
+    /** Set the app in a home slot (1-8). Pass empty strings to clear it. */
+    fun setHomeApp(slot: Int, name: String, appPackage: String, className: String, user: String) {
+        when (slot) {
+            1 -> { appName1 = name; this.appPackage1 = appPackage; appActivityClassName1 = className; appUser1 = user; isShortcut1 = false; shortcutId1 = "" }
+            2 -> { appName2 = name; this.appPackage2 = appPackage; appActivityClassName2 = className; appUser2 = user; isShortcut2 = false; shortcutId2 = "" }
+            3 -> { appName3 = name; this.appPackage3 = appPackage; appActivityClassName3 = className; appUser3 = user; isShortcut3 = false; shortcutId3 = "" }
+            4 -> { appName4 = name; this.appPackage4 = appPackage; appActivityClassName4 = className; appUser4 = user; isShortcut4 = false; shortcutId4 = "" }
+            5 -> { appName5 = name; this.appPackage5 = appPackage; appActivityClassName5 = className; appUser5 = user; isShortcut5 = false; shortcutId5 = "" }
+            6 -> { appName6 = name; this.appPackage6 = appPackage; appActivityClassName6 = className; appUser6 = user; isShortcut6 = false; shortcutId6 = "" }
+            7 -> { appName7 = name; this.appPackage7 = appPackage; appActivityClassName7 = className; appUser7 = user; isShortcut7 = false; shortcutId7 = "" }
+            8 -> { appName8 = name; this.appPackage8 = appPackage; appActivityClassName8 = className; appUser8 = user; isShortcut8 = false; shortcutId8 = "" }
         }
-        return JSONObject().put("format", BACKUP_FORMAT).put("version", 1).put("prefs", values).toString(2)
     }
 
-    /** Replace all settings with a backup made by [exportJson]. Returns false if the text is not a backup. */
-    fun importJson(json: String): Boolean {
-        val values = try {
-            val root = JSONObject(json)
-            if (root.optString("format") != BACKUP_FORMAT) return false
-            root.getJSONObject("prefs")
-        } catch (e: Exception) {
-            return false
-        }
-        prefs.edit {
-            clear()
-            values.keys().forEach { key ->
-                val entry = values.getJSONObject(key)
-                when (entry.getString("t")) {
-                    "b" -> putBoolean(key, entry.getBoolean("v"))
-                    "i" -> putInt(key, entry.getInt("v"))
-                    "l" -> putLong(key, entry.getLong("v"))
-                    "f" -> putFloat(key, entry.getDouble("v").toFloat())
-                    "s" -> putString(key, entry.getString("v"))
-                    "set" -> {
-                        val array = entry.getJSONArray("v")
-                        putStringSet(key, (0 until array.length()).map { array.getString(it) }.toSet())
-                    }
-                }
-            }
-        }
-        return true
-    }
+    /** Custom names the user gave apps: package -> label. Stored under the package name itself. */
+    fun renameLabels(): Map<String, String> =
+        prefs.all.filter { (key, value) -> key.contains('.') && value is String && value.isNotBlank() }
+            .mapValues { it.value as String }
+
+    fun clearRenameLabels() = prefs.edit { renameLabels().keys.forEach { remove(it) } }
 
     fun getAppName(location: Int): String {
         return when (location) {

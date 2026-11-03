@@ -32,8 +32,6 @@ class HomeSettingsFragment : BaseFragment() {
     private lateinit var viewModel: MainViewModel
     private var _binding: FragmentSettingsHomeBinding? = null
     private val binding get() = _binding!!
-    private var dialog: OlDialog? = null
-    private var pendingTextSizeScale = -1f
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSettingsHomeBinding.inflate(inflater, container, false)
@@ -53,7 +51,21 @@ class HomeSettingsFragment : BaseFragment() {
         binding.rowHomeApps.setOnClickListener { showHomeAppsNumMenu(it) }
         binding.rowDateTime.setOnClickListener { showDateTimeMenu(it) }
         binding.rowAlignment.setOnClickListener { showAlignmentMenu(it) }
-        binding.rowTextSize.setOnClickListener { showTextSizeDialog() }
+        binding.rowClockAlignment.setOnClickListener { anchor ->
+            anchor.showPopupMenu(configure = { menu ->
+                menu.add(0, 0, 0, R.string.left)
+                menu.add(0, 1, 1, R.string.center)
+                menu.add(0, 2, 2, R.string.right)
+            }) { item ->
+                prefs.clockAlignment = when (item.itemId) {
+                    0 -> Gravity.START
+                    2 -> Gravity.END
+                    else -> Gravity.CENTER
+                }
+                populateClockAlignment()
+                viewModel.toggleDateTime() // home redraws the clock
+            }
+        }
         binding.rowTypography.setOnClickListener { findNavController().navigate(R.id.action_homeSettings_to_fonts) }
 
         // Set the switch state first, then listen, so the initial value does not fire the listener.
@@ -91,20 +103,25 @@ class HomeSettingsFragment : BaseFragment() {
                 viewModel.showDialog.postValue(Constants.Dialog.DIGITAL_WELLBEING) // asks for usage access
             viewModel.refreshHome(false)
         }
-        binding.rowBold.isChecked = prefs.boldFont
-        binding.rowBold.setOnCheckedChangeListener { on ->
-            prefs.boldFont = on
-            requireActivity().recreate()
-        }
 
         viewModel.homeAppAlignment.observe(viewLifecycleOwner) { populateAlignment() }
     }
 
+    private fun populateClockAlignment() = binding.rowClockAlignment.setSubtitle(
+        getString(
+            when (prefs.clockAlignment) {
+                Gravity.START -> R.string.left
+                Gravity.END -> R.string.right
+                else -> R.string.center
+            }
+        )
+    )
+
     private fun populateAll() {
+        populateClockAlignment()
         populateHomeApps()
         populateDateTime()
         populateAlignment()
-        populateTextSize()
     }
 
     private fun populateHomeApps() =
@@ -129,8 +146,6 @@ class HomeSettingsFragment : BaseFragment() {
             }
         )
     )
-
-    private fun populateTextSize() = binding.rowTextSize.setSubtitle(formatScale(prefs.textSizeScale))
 
     private fun showHomeAppsNumMenu(anchor: View) {
         anchor.showPopupMenu(configure = { menu ->
@@ -185,50 +200,7 @@ class HomeSettingsFragment : BaseFragment() {
         viewModel.updateHomeAlignment(prefs.homeAlignment)
     }
 
-    // Text size: preview inside the dialog, apply (and restart the activity) when it closes.
-
-    private fun currentScale() = if (pendingTextSizeScale > 0) pendingTextSizeScale else prefs.textSizeScale
-
-    private fun formatScale(scale: Float) = String.format("%.1f", scale)
-
-    private fun showTextSizeDialog() {
-        var stepper: DialogTextSizeBinding? = null
-        val newDialog = requireContext().createDialog(R.string.text_size, R.string.okay) { container ->
-            DialogTextSizeBinding.inflate(layoutInflater, container, false).also { stepper = it }.root
-        }
-        stepper?.apply {
-            textSizeCurrent.text = formatScale(currentScale())
-            textSizeMinus.setOnClickListener { adjustTextSize(-0.1f, this) }
-            textSizePlus.setOnClickListener { adjustTextSize(0.1f, this) }
-        }
-        newDialog.setOnDismissListener { applyTextSize() }
-        dialog?.dismiss()
-        dialog = newDialog
-        newDialog.showRespectingStatusBar()
-    }
-
-    private fun adjustTextSize(delta: Float, dialogBinding: DialogTextSizeBinding) {
-        val maxScale = if (isTablet(requireContext())) 2.0f else 1.5f
-        val current = currentScale()
-        val clamped = (Math.round((current + delta) * 10f) / 10f).coerceIn(0.5f, maxScale)
-        if (clamped == current) return
-        pendingTextSizeScale = clamped
-        dialogBinding.textSizeCurrent.text = formatScale(clamped)
-        binding.rowTextSize.setSubtitle(formatScale(clamped))
-    }
-
-    private fun applyTextSize() {
-        val pending = pendingTextSizeScale
-        pendingTextSizeScale = -1f
-        if (pending < 0 || prefs.textSizeScale == pending) return
-        prefs.textSizeScale = pending
-        activity?.takeIf { !it.isChangingConfigurations }?.recreate()
-    }
-
     override fun onDestroyView() {
-        dialog?.dismiss()
-        dialog = null
-        applyTextSize()
         super.onDestroyView()
         _binding = null
     }

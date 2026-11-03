@@ -16,6 +16,7 @@ import app.olauncher.helper.applyThemeChoice
 class QuickSettingsDialog(
     private val activity: Activity,
     private val prefs: Prefs,
+    private val animate: Boolean = true,
     private val openPage: (destinationId: Int) -> Unit,
 ) : Dialog(activity) {
 
@@ -34,7 +35,7 @@ class QuickSettingsDialog(
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
             setGravity(Gravity.BOTTOM)
-            setWindowAnimations(app.olauncher.R.style.SheetAnimation) // quick slide up
+            setWindowAnimations(if (animate) app.olauncher.R.style.SheetAnimation else 0) // quick slide up
             setDimAmount(0.55f)
         }
 
@@ -44,7 +45,7 @@ class QuickSettingsDialog(
             onSelected = {
                 val (x, y) = centerOnScreen(it)
                 dismiss()
-                applyThemeChoice(activity, prefs, it, x, y)
+                applyThemeChoice(activity, prefs, it, x, y, reopenQuickSettings = true)
             }
         })
 

@@ -17,10 +17,24 @@
         android:scrollbars="none">
 
         <LinearLayout
-            android:id="@+id/fontsGroup"
-            style="@style/SettingsGroup"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="48dp" />
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="48dp">
+
+            <LinearLayout
+                android:id="@+id/fontsGroup"
+                style="@style/SettingsGroup" />
+
+            <TextView
+                style="@style/SettingsSectionHeader"
+                android:text="@string/section_size_weight" />
+
+            <LinearLayout
+                android:id="@+id/extrasGroup"
+                style="@style/SettingsGroup" />
+        </LinearLayout>
     </ScrollView>
 </LinearLayout>

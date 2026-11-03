@@ -29,8 +29,20 @@ object ThemeTransition {
     private var originX = 0f
     private var originY = 0f
     private var takenAt = 0L
+    private var reopenQuickSettings = false
+    private var revealing = false
+    private val afterReveal = mutableListOf<() -> Unit>()
 
-    fun capture(activity: Activity, x: Float, y: Float) {
+    /** Runs [block] once any reveal in progress has finished (straight away if there is none). */
+    fun whenRevealDone(block: () -> Unit) {
+        if (revealing) afterReveal.add(block) else block()
+    }
+
+    /** True once, right after a theme change that was started from the quick settings sheet. */
+    fun consumeReopenQuickSettings(): Boolean = reopenQuickSettings.also { reopenQuickSettings = false }
+
+    fun capture(activity: Activity, x: Float, y: Float, reopenQuickSettings: Boolean = false) {
+        this.reopenQuickSettings = reopenQuickSettings
         snapshot = try {
             activity.window.decorView.drawToBitmap()
         } catch (e: Exception) {
@@ -48,8 +60,13 @@ object ThemeTransition {
         if (System.currentTimeMillis() - takenAt > 3000) return
         val decor = activity.window.decorView as ViewGroup
         val overlay = RevealOverlay(activity, bitmap, originX, originY)
+        revealing = true
         decor.addView(overlay, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        overlay.start { decor.removeView(overlay) }
+        overlay.start {
+            decor.removeView(overlay)
+            revealing = false
+            afterReveal.toList().also { afterReveal.clear() }.forEach { it() }
+        }
     }
 
     private class RevealOverlay(
@@ -74,7 +91,8 @@ object ThemeTransition {
         }
 
         fun start(onEnd: () -> Unit) {
-            post {
+            // Let the new screen finish its first frames, so the circle uncovers real content and not a blank window
+            postDelayed({
                 val far = max(max(hypot(cx, cy), hypot(width - cx, cy)), max(hypot(cx, height - cy), hypot(width - cx, height - cy)))
                 ValueAnimator.ofFloat(0f, 1f).apply {
                     duration = 650
@@ -93,7 +111,7 @@ object ThemeTransition {
                     })
                     start()
                 }
-            }
+            }, 260)
         }
 
         override fun onDraw(canvas: Canvas) {

@@ -69,6 +69,13 @@
                     app:rowTitle="@string/alignment_title" />
 
                 <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowClockAlignment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_align"
+                    app:rowTitle="@string/clock_alignment_title" />
+
+                <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowDots"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -118,22 +125,6 @@
                     app:rowIcon="@drawable/ic_nav_text"
                     app:rowSubtitle="@string/typography_sub"
                     app:rowTitle="@string/typography_title" />
-
-                <app.olauncher.ui.SettingsRow
-                    android:id="@+id/rowBold"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:rowHasSwitch="true"
-                    app:rowIcon="@drawable/ic_nav_text"
-                    app:rowSubtitle="@string/bold_font_sub"
-                    app:rowTitle="@string/bold_font" />
-
-                <app.olauncher.ui.SettingsRow
-                    android:id="@+id/rowTextSize"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:rowIcon="@drawable/ic_nav_text"
-                    app:rowTitle="@string/text_size" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

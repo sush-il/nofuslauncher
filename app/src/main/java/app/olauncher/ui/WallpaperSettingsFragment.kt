@@ -36,6 +36,9 @@ class WallpaperSettingsFragment : BaseFragment() {
             requireActivity().applyWindowBackground(prefs)
         }
 
+        binding.rowTransparentDrawer.setCheckedSilently(prefs.transparentAppDrawer)
+        binding.rowTransparentDrawer.setOnCheckedChangeListener { prefs.transparentAppDrawer = it }
+
         val circles = ThemeCirclesView(requireContext()).apply {
             options = SolidColors.colors.map { ThemeCirclesView.Option(it) }
             selected = solidColorIndex(requireContext(), prefs)

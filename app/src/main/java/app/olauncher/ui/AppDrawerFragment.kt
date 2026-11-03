@@ -90,7 +90,11 @@ class AppDrawerFragment : BaseFragment() {
         }
 
         // The shaded drawer background is only for readability over a wallpaper.
-        if (!prefs.systemWallpaper) binding.root.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        // Solid color mode: paint the drawer the same color as the window so it covers home while it slides up.
+        // Wallpaper mode: transparent, or the soft shade when "transparent drawer" is off.
+        if (!prefs.systemWallpaper)
+            binding.root.setBackgroundColor(app.olauncher.helper.SolidColors.colors[app.olauncher.helper.solidColorIndex(requireContext(), prefs)])
+        else if (prefs.transparentAppDrawer) binding.root.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         initViews()
         initSearch()
         initAdapter()
@@ -207,9 +211,6 @@ class AppDrawerFragment : BaseFragment() {
         binding.recyclerView.itemAnimator = null
         if (requireContext().isEinkDisplay())
             binding.recyclerView.overScrollMode = View.OVER_SCROLL_NEVER
-        else if (requireContext().isSystemAnimationsDisabled().not())
-            binding.recyclerView.layoutAnimation =
-                AnimationUtils.loadLayoutAnimation(requireContext(), R.anim.layout_anim_from_bottom)
     }
 
     private fun onAppClicked(appModel: AppModel) {

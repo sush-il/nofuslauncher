@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.navigation.fragment.findNavController
 import app.olauncher.R
+import app.olauncher.data.BackupManager
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentSettingsListBinding
 import app.olauncher.helper.showToast
@@ -55,7 +56,7 @@ class BackupSettingsFragment : BaseFragment() {
 
     private fun writeBackup(uri: Uri) {
         try {
-            requireContext().contentResolver.openOutputStream(uri)?.use { it.write(prefs.exportJson().toByteArray()) }
+            requireContext().contentResolver.openOutputStream(uri)?.use { it.write(BackupManager.export(requireContext(), prefs).toByteArray()) }
             requireContext().showToast(getString(R.string.backup_saved))
         } catch (e: Exception) {
             requireContext().showToast(getString(R.string.backup_failed))
@@ -65,7 +66,7 @@ class BackupSettingsFragment : BaseFragment() {
     private fun readBackup(uri: Uri) {
         val ok = try {
             val text = requireContext().contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
-            text != null && prefs.importJson(text)
+            text != null && BackupManager.import(requireContext(), prefs, text)
         } catch (e: Exception) {
             false
         }

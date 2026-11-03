@@ -304,7 +304,7 @@
     <string name="transition_title">Transition Style</string>
     <string name="transition_instant">Instant</string>
     <string name="transition_fade">Fade</string>
-    <string name="transition_slide">Slide</string>
+    <string name="transition_slide">Slide up</string>
     <string name="total_screen_time_title">Screen Time Widget</string>
     <string name="total_screen_time_sub">Show today\'s total on the home screen.</string>
     <!-- Transparency and backup -->
@@ -329,4 +329,14 @@
     <string name="backup_restored">Backup restored</string>
     <string name="backup_invalid">That file is not a backup from this app</string>
     <string name="folder_empty">No apps yet. Tap the pencil to add some.</string>
+    <string name="section_size_weight">Size &amp; Weight</string>
+    <string name="section_home_gestures">Home</string>
+    <string name="swipe_down_title">Swipe Down</string>
+    <string name="swipe_down_sub">Open the notification shade.</string>
+    <string name="long_press_title">Long Press</string>
+    <string name="long_press_sub">Open quick settings from home.</string>
+    <string name="clock_alignment_title">Clock Alignment</string>
+    <string name="section_drawer">App Drawer</string>
+    <string name="transparent_drawer_title">Transparent Drawer</string>
+    <string name="transparent_drawer_sub">Let the wallpaper show behind the app list.</string>
 </resources>

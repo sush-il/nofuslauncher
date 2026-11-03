@@ -33,6 +33,7 @@ import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
 import app.olauncher.helper.DrawerTransition
+import app.olauncher.helper.ThemeTransition
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
@@ -76,6 +77,9 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         deviceManager = context?.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
 
         initObservers()
+        // A theme change from the quick settings sheet rebuilds the screen: bring the sheet back, showing the new theme
+        if (ThemeTransition.consumeReopenQuickSettings())
+            ThemeTransition.whenRevealDone { _binding?.root?.post { if (isAdded) showQuickSettings(animate = false) } }
         setHomeAlignment(prefs.homeAlignment)
         initSwipeTouchListener()
         initClickListeners()
@@ -265,7 +269,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private fun setHomeAlignment(horizontalGravity: Int = prefs.homeAlignment) {
         val verticalGravity = if (prefs.homeBottomAlignment) Gravity.BOTTOM else Gravity.CENTER_VERTICAL
         binding.homeAppsLayout.gravity = horizontalGravity or verticalGravity
-        binding.dateTimeLayout.gravity = horizontalGravity
+        binding.dateTimeLayout.gravity = prefs.clockAlignment
         // Each app label sits in a full-width row now, so align it with layout_gravity.
         homeAppViews().forEach { (it.layoutParams as FrameLayout.LayoutParams).gravity = horizontalGravity }
         binding.homeApp1.gravity = horizontalGravity
@@ -283,6 +287,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.clock.isVisible = Constants.DateTime.isTimeVisible(prefs.dateTimeVisibility)
         binding.date.isVisible = Constants.DateTime.isDateVisible(prefs.dateTimeVisibility)
 
+        binding.dateTimeLayout.gravity = prefs.clockAlignment
         val dotMatrix = prefs.dotMatrixClock
         applyClockStyle(dotMatrix)
         // Dot-matrix look: "03 NOV // TUESDAY". Default look: "Tue, 3 Nov".
@@ -707,6 +712,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
     private fun textOnLongClick(view: View) = onLongClick(view)
 
+    private fun showQuickSettings(animate: Boolean = true) {
+        QuickSettingsDialog(requireActivity(), prefs, animate) { findNavController().navigate(it) }.show()
+    }
+
     private fun getSwipeGestureListener(context: Context): View.OnTouchListener {
         return object : OnSwipeTouchListener(context) {
             override fun onSwipeLeft() {
@@ -726,14 +735,15 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
             override fun onSwipeDown() {
                 super.onSwipeDown()
-                expandNotificationDrawer(requireContext())
+                if (prefs.swipeDownNotifications) expandNotificationDrawer(requireContext())
             }
 
             override fun onLongClick() {
                 super.onLongClick()
+                if (!prefs.longPressGesture) return
                 try {
                     viewModel.firstOpen(false)
-                    QuickSettingsDialog(requireActivity(), prefs) { findNavController().navigate(it) }.show()
+                    showQuickSettings()
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
@@ -774,7 +784,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
             override fun onSwipeDown() {
                 super.onSwipeDown()
-                expandNotificationDrawer(requireContext())
+                if (prefs.swipeDownNotifications) expandNotificationDrawer(requireContext())
             }
 
             override fun onLongClick(view: View) {

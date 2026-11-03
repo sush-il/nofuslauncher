@@ -14,8 +14,9 @@ object DrawerTransition {
             1 -> builder.setEnterAnim(R.anim.fade_enter).setExitAnim(R.anim.fade_exit)
                 .setPopEnterAnim(R.anim.fade_enter).setPopExitAnim(R.anim.fade_exit)
 
-            2 -> builder.setEnterAnim(R.anim.fade_enter).setExitAnim(R.anim.slide_out_top)
-                .setPopEnterAnim(R.anim.slide_in_top).setPopExitAnim(R.anim.fade_exit)
+            // The drawer slides up over home and slides back down; home just waits underneath
+            2 -> builder.setEnterAnim(R.anim.drawer_slide_up_enter).setExitAnim(R.anim.hold)
+                .setPopEnterAnim(R.anim.hold).setPopExitAnim(R.anim.drawer_slide_down_exit)
 
             else -> builder.setEnterAnim(R.anim.none).setExitAnim(R.anim.none)
                 .setPopEnterAnim(R.anim.none).setPopExitAnim(R.anim.none)

@@ -39,6 +39,10 @@ class GesturesSettingsFragment : BaseFragment() {
         binding.rowSwipeLeft.setOnCheckedChangeListener { prefs.swipeLeftEnabled = it }
         binding.rowSwipeRight.setCheckedSilently(prefs.swipeRightEnabled)
         binding.rowSwipeRight.setOnCheckedChangeListener { prefs.swipeRightEnabled = it }
+        binding.rowSwipeDown.setCheckedSilently(prefs.swipeDownNotifications)
+        binding.rowSwipeDown.setOnCheckedChangeListener { prefs.swipeDownNotifications = it }
+        binding.rowLongPress.setCheckedSilently(prefs.longPressGesture)
+        binding.rowLongPress.setOnCheckedChangeListener { prefs.longPressGesture = it }
         binding.rowSwipeLeftApp.setOnClickListener {
             pickApp(prefs.swipeLeftEnabled, Constants.FLAG_SET_SWIPE_LEFT_APP)
         }

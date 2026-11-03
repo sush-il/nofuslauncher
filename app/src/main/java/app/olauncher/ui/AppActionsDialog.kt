@@ -32,6 +32,9 @@ class AppActions(
     val uninstall: (() -> Unit)?,
     val uninstallLabel: Int,
     val rename: (String) -> Unit,
+    /** Home screen sheet only. */
+    val removeFromHome: (() -> Unit)? = null,
+    val changeApp: (() -> Unit)? = null,
 )
 
 /** Bottom sheet shown when you long-press an app in the drawer. */
@@ -99,6 +102,8 @@ class AppActionsDialog(
         // Actions that open their own picker keep the sheet until a choice is made
         fun close(block: () -> Unit): (View) -> Unit = { dismiss(); block() }
 
+        actions.removeFromHome?.let { f -> addRow(R.drawable.ic_nav_star, context.getString(R.string.sheet_remove_from_home), close(f)) }
+        actions.changeApp?.let { f -> addRow(R.drawable.ic_nav_apps, context.getString(R.string.sheet_change_app), close(f)) }
         actions.addToHome?.let { f -> addRow(R.drawable.ic_nav_star, context.getString(R.string.sheet_add_to_home)) { f(it) } }
         actions.hide?.let { f -> addRow(R.drawable.ic_nav_eye_off, context.getString(actions.hideLabel), close(f)) }
         actions.folder?.let { f -> addRow(R.drawable.ic_nav_folder_add, context.getString(actions.folderLabel)) { f(it) } }

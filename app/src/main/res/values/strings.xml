@@ -339,4 +339,6 @@
     <string name="section_drawer">App Drawer</string>
     <string name="transparent_drawer_title">Transparent Drawer</string>
     <string name="transparent_drawer_sub">Let the wallpaper show behind the app list.</string>
+    <string name="sheet_remove_from_home">Remove from home</string>
+    <string name="sheet_change_app">Change app</string>
 </resources>

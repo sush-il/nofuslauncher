@@ -30,7 +30,9 @@ import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentAppDrawerBinding
 import app.olauncher.helper.appUsagePermissionGranted
+import app.olauncher.helper.FolderMenu
 import app.olauncher.helper.deletePinnedShortcut
+import app.olauncher.helper.openScreenTimeApp
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isEinkDisplay
@@ -46,9 +48,6 @@ import app.olauncher.helper.uninstall
 
 class AppDrawerFragment : BaseFragment() {
 
-    private companion object {
-        const val NEW_FOLDER = -1
-    }
 
     private lateinit var prefs: Prefs
     private lateinit var adapter: AppDrawerAdapter
@@ -323,23 +322,7 @@ class AppDrawerFragment : BaseFragment() {
     }
 
     private fun openScreenTimeApp() {
-        val ctx = requireContext()
-        val candidates = listOf(
-            Constants.DIGITAL_WELLBEING_PACKAGE_NAME to Constants.DIGITAL_WELLBEING_ACTIVITY,
-            Constants.DIGITAL_WELLBEING_SAMSUNG_PACKAGE_NAME to Constants.DIGITAL_WELLBEING_SAMSUNG_ACTIVITY,
-        )
-        for ((pkg, activity) in candidates) {
-            try {
-                startActivity(
-                    android.content.Intent().setClassName(pkg, activity)
-                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-                findNavController().popBackStack(R.id.mainFragment, false)
-                return
-            } catch (_: Exception) {
-            }
-        }
-        ctx.showToast(getString(R.string.screen_time_unavailable))
+        if (requireContext().openScreenTimeApp()) findNavController().popBackStack(R.id.mainFragment, false)
     }
 
     private fun uninstallApp(appModel: AppModel) {
@@ -402,26 +385,19 @@ class AppDrawerFragment : BaseFragment() {
             sheet?.dismiss()
             return
         }
-        val folders = prefs.folders
-        anchor.showPopupMenu(configure = { menu ->
-            folders.forEachIndexed { i, f ->
-                menu.add(Menu.NONE, i, i, if (id in f.apps) "✓  ${f.name}" else f.name)
-            }
-            menu.add(Menu.NONE, NEW_FOLDER, folders.size, getString(R.string.folder_new_option))
-        }) { item ->
-            sheet?.dismiss()
-            if (item.itemId == NEW_FOLDER) {
-                findNavController().navigate(
-                    R.id.action_appList_to_folderEdit,
-                    bundleOf(Constants.Key.PRESELECT_APP to id)
-                )
-            } else {
-                val target = folders[item.itemId]
-                val adding = id !in target.apps
-                updateFolder(target.name) { if (adding) it + id else it - id }
-                requireContext().showToast(getString(if (adding) R.string.folder_added else R.string.folder_removed, target.name))
-            }
-        }
+        FolderMenu.show(
+            anchor, prefs, appModel,
+            onToggle = { name, added ->
+                sheet?.dismiss()
+                updateCombinedAppList()
+                folderSheet?.submit(appsInFolder(name))
+                requireContext().showToast(getString(if (added) R.string.folder_added else R.string.folder_removed, name))
+            },
+            onNewFolder = { appId ->
+                sheet?.dismiss()
+                findNavController().navigate(R.id.action_appList_to_folderEdit, bundleOf(Constants.Key.PRESELECT_APP to appId))
+            },
+        )
     }
 
     private fun updateFolder(name: String, change: (Set<String>) -> Set<String>) {

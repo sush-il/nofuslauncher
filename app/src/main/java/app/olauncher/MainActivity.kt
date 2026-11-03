@@ -175,7 +175,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         isResumed = false
-        backToHomeScreen()
+        // A rebuild (theme, font, text size) also stops the activity: stay on the screen you were on
+        if (!isChangingConfigurations) backToHomeScreen()
         super.onStop()
     }
 

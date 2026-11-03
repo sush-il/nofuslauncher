@@ -33,6 +33,11 @@ import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
 import app.olauncher.helper.DrawerTransition
+import app.olauncher.helper.FolderMenu
+import app.olauncher.helper.isSystemApp
+import app.olauncher.helper.openAppInfo
+import app.olauncher.helper.openScreenTimeApp
+import app.olauncher.helper.uninstall
 import app.olauncher.helper.ThemeTransition
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.dpToPx
@@ -141,14 +146,14 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
     override fun onLongClick(view: View): Boolean {
         when (view.id) {
-            R.id.homeApp1 -> showAppList(Constants.FLAG_SET_HOME_APP_1, prefs.appName1.isNotEmpty(), true)
-            R.id.homeApp2 -> showAppList(Constants.FLAG_SET_HOME_APP_2, prefs.appName2.isNotEmpty(), true)
-            R.id.homeApp3 -> showAppList(Constants.FLAG_SET_HOME_APP_3, prefs.appName3.isNotEmpty(), true)
-            R.id.homeApp4 -> showAppList(Constants.FLAG_SET_HOME_APP_4, prefs.appName4.isNotEmpty(), true)
-            R.id.homeApp5 -> showAppList(Constants.FLAG_SET_HOME_APP_5, prefs.appName5.isNotEmpty(), true)
-            R.id.homeApp6 -> showAppList(Constants.FLAG_SET_HOME_APP_6, prefs.appName6.isNotEmpty(), true)
-            R.id.homeApp7 -> showAppList(Constants.FLAG_SET_HOME_APP_7, prefs.appName7.isNotEmpty(), true)
-            R.id.homeApp8 -> showAppList(Constants.FLAG_SET_HOME_APP_8, prefs.appName8.isNotEmpty(), true)
+            R.id.homeApp1 -> onHomeAppLongPress(1)
+            R.id.homeApp2 -> onHomeAppLongPress(2)
+            R.id.homeApp3 -> onHomeAppLongPress(3)
+            R.id.homeApp4 -> onHomeAppLongPress(4)
+            R.id.homeApp5 -> onHomeAppLongPress(5)
+            R.id.homeApp6 -> onHomeAppLongPress(6)
+            R.id.homeApp7 -> onHomeAppLongPress(7)
+            R.id.homeApp8 -> onHomeAppLongPress(8)
             R.id.clock -> {
                 showAppList(Constants.FLAG_SET_CLOCK_APP)
                 prefs.clockAppPackage = ""
@@ -473,7 +478,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         val dot = if (prefs.homeAppDots) androidx.appcompat.content.res.AppCompatResources.getDrawable(ctx, R.drawable.ic_dot) else null
 
         // Leave room on the side where the time sits, so a long name ends in "…" instead of running into it
-        val reserve = if (usageOn) 84.dpToPx() else 0
+        val reserve = if (usageOn) 60.dpToPx() else 0
         val timeOnLeft = prefs.homeAlignment == Gravity.END
 
         homeAppViews().forEachIndexed { index, appView ->
@@ -711,6 +716,65 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private fun textOnClick(view: View) = onClick(view)
 
     private fun textOnLongClick(view: View) = onLongClick(view)
+
+    // Long press on a home app: its sheet. An empty slot (or a shortcut) goes straight to the app picker.
+    private fun onHomeAppLongPress(slot: Int) {
+        val flag = Constants.FLAG_SET_HOME_APP_1 + slot - 1
+        val label = prefs.getAppName(slot)
+        val appPackage = prefs.getAppPackage(slot)
+        if (label.isEmpty() || appPackage.isEmpty() || prefs.getIsShortcut(slot)) {
+            showAppList(flag, label.isNotEmpty(), true)
+            return
+        }
+        val ctx = requireContext()
+        val user = getUserHandleFromString(ctx, prefs.getAppUser(slot))
+        val className = prefs.getAppActivityClassName(slot)
+        val app = AppModel.App(label, null, appPackage, className, false, user)
+        val usage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && ctx.appUsagePermissionGranted())
+            viewModel.appUsageToday.value?.get(appPackage) ?: 0L else null
+        var dialog: AppActionsDialog? = null
+
+        val actions = AppActions(
+            addToHome = null,
+            hide = null,
+            hideLabel = R.string.sheet_hide_app,
+            folder = { anchor ->
+                FolderMenu.show(
+                    anchor, prefs, app,
+                    onToggle = { name, added ->
+                        dialog?.dismiss()
+                        ctx.showToast(getString(if (added) R.string.folder_added else R.string.folder_removed, name))
+                    },
+                    onNewFolder = { appId ->
+                        dialog?.dismiss()
+                        findNavController().navigate(R.id.action_main_to_folderEdit, bundleOf(Constants.Key.PRESELECT_APP to appId))
+                    },
+                )
+            },
+            folderLabel = if (prefs.folders.isEmpty()) R.string.sheet_create_folder else R.string.sheet_add_to_folder,
+            screenTime = { ctx.openScreenTimeApp() },
+            info = { openAppInfo(ctx, user, appPackage) },
+            uninstall = {
+                if (ctx.isSystemApp(appPackage, user)) {
+                    ctx.showToast(getString(R.string.system_app_cannot_delete))
+                    openAppInfo(ctx, user, appPackage)
+                } else ctx.uninstall(appPackage)
+            },
+            uninstallLabel = R.string.sheet_uninstall,
+            rename = { newLabel ->
+                prefs.setAppRenameLabel(appPackage, newLabel)
+                prefs.setHomeApp(slot, newLabel, appPackage, className, prefs.getAppUser(slot))
+                viewModel.refreshHome(false)
+            },
+            removeFromHome = {
+                prefs.setHomeApp(slot, "", "", "", "")
+                viewModel.refreshHome(false)
+            },
+            changeApp = { showAppList(flag, true, true) },
+        )
+        if (usage != null) viewModel.getTodaysAppUsage()
+        dialog = AppActionsDialog(requireActivity(), app, usage, actions).also { it.show() }
+    }
 
     private fun showQuickSettings(animate: Boolean = true) {
         QuickSettingsDialog(requireActivity(), prefs, animate) { findNavController().navigate(it) }.show()

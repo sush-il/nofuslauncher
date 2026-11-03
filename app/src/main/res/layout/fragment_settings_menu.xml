@@ -102,14 +102,6 @@
                     app:rowTitle="@string/settings_wallpaper_title" />
 
                 <app.olauncher.ui.SettingsRow
-                    android:id="@+id/rowLanguage"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:rowIcon="@drawable/ic_nav_language"
-                    app:rowSubtitle="@string/settings_language_sub"
-                    app:rowTitle="@string/settings_language_title" />
-
-                <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowTheme"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

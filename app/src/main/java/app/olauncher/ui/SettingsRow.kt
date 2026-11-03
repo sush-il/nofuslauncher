@@ -67,6 +67,13 @@ class SettingsRow @JvmOverloads constructor(
         setSubtitle(null)
     }
 
+    /** An information row: no chevron, no click feedback. */
+    fun makeStatic() {
+        chevron.visibility = View.GONE
+        isClickable = false
+        isFocusable = false
+    }
+
     fun setTitle(text: CharSequence?) {
         title.text = text
     }

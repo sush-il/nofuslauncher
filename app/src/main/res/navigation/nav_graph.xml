@@ -82,8 +82,15 @@
             app:popEnterAnim="@anim/fade_enter"
             app:popExitAnim="@anim/fade_exit" />
         <action
-            android:id="@+id/action_settingsMenu_to_legacySettings"
-            app:destination="@id/legacySettingsFragment"
+            android:id="@+id/action_settingsMenu_to_transparency"
+            app:destination="@id/transparencySettingsFragment"
+            app:enterAnim="@anim/fade_enter"
+            app:exitAnim="@anim/fade_exit"
+            app:popEnterAnim="@anim/fade_enter"
+            app:popExitAnim="@anim/fade_exit" />
+        <action
+            android:id="@+id/action_settingsMenu_to_backup"
+            app:destination="@id/backupSettingsFragment"
             app:enterAnim="@anim/fade_enter"
             app:exitAnim="@anim/fade_exit"
             app:popEnterAnim="@anim/fade_enter"
@@ -171,19 +178,18 @@
         android:label="FolderEditFragment"
         tools:layout="@layout/fragment_folder_edit" />
 
-    <!-- Temporary: the old all-in-one page, until its options move into the new sub pages -->
+
+
     <fragment
-        android:id="@+id/legacySettingsFragment"
-        android:name="app.olauncher.ui.SettingsFragment"
-        android:label="SettingsFragment"
-        android:layout="@layout/fragment_settings">
-        <action
-            android:id="@+id/action_settingsFragment_to_appListFragment"
-            app:destination="@id/appListFragment"
-            app:enterAnim="@anim/fade_enter"
-            app:exitAnim="@anim/fade_exit"
-            app:popEnterAnim="@anim/fade_enter"
-            app:popExitAnim="@anim/fade_exit" />
-    </fragment>
+        android:id="@+id/transparencySettingsFragment"
+        android:name="app.olauncher.ui.TransparencySettingsFragment"
+        android:label="TransparencySettingsFragment"
+        tools:layout="@layout/fragment_settings_list" />
+
+    <fragment
+        android:id="@+id/backupSettingsFragment"
+        android:name="app.olauncher.ui.BackupSettingsFragment"
+        android:label="BackupSettingsFragment"
+        tools:layout="@layout/fragment_settings_list" />
 
 </navigation>

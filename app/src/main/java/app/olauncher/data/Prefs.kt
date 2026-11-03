@@ -10,6 +10,7 @@ import org.json.JSONObject
 
 class Prefs(context: Context) {
     private val PREFS_FILENAME = "app.olauncher"
+    private val BACKUP_FORMAT = "nofus-launcher-backup"
 
     private val FIRST_OPEN = "FIRST_OPEN"
     private val FIRST_OPEN_TIME = "FIRST_OPEN_TIME"
@@ -623,6 +624,54 @@ class Prefs(context: Context) {
     var isShortcutSwipeRight: Boolean
         get() = prefs.getBoolean(IS_SHORTCUT_SWIPE_RIGHT, false)
         set(value) = prefs.edit { putBoolean(IS_SHORTCUT_SWIPE_RIGHT, value) }
+
+    /** Every saved setting as JSON text, for Backup. Each value keeps its type so it restores exactly. */
+    fun exportJson(): String {
+        val values = JSONObject()
+        prefs.all.forEach { (key, value) ->
+            val entry = JSONObject()
+            when (value) {
+                is Boolean -> entry.put("t", "b").put("v", value)
+                is Int -> entry.put("t", "i").put("v", value)
+                is Long -> entry.put("t", "l").put("v", value)
+                is Float -> entry.put("t", "f").put("v", value.toDouble())
+                is String -> entry.put("t", "s").put("v", value)
+                is Set<*> -> entry.put("t", "set").put("v", JSONArray(value.map { it.toString() }))
+                else -> return@forEach
+            }
+            values.put(key, entry)
+        }
+        return JSONObject().put("format", BACKUP_FORMAT).put("version", 1).put("prefs", values).toString(2)
+    }
+
+    /** Replace all settings with a backup made by [exportJson]. Returns false if the text is not a backup. */
+    fun importJson(json: String): Boolean {
+        val values = try {
+            val root = JSONObject(json)
+            if (root.optString("format") != BACKUP_FORMAT) return false
+            root.getJSONObject("prefs")
+        } catch (e: Exception) {
+            return false
+        }
+        prefs.edit {
+            clear()
+            values.keys().forEach { key ->
+                val entry = values.getJSONObject(key)
+                when (entry.getString("t")) {
+                    "b" -> putBoolean(key, entry.getBoolean("v"))
+                    "i" -> putInt(key, entry.getInt("v"))
+                    "l" -> putLong(key, entry.getLong("v"))
+                    "f" -> putFloat(key, entry.getDouble("v").toFloat())
+                    "s" -> putString(key, entry.getString("v"))
+                    "set" -> {
+                        val array = entry.getJSONArray("v")
+                        putStringSet(key, (0 until array.length()).map { array.getString(it) }.toSet())
+                    }
+                }
+            }
+        }
+        return true
+    }
 
     fun getAppName(location: Int): String {
         return when (location) {

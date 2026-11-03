@@ -11,7 +11,6 @@ import app.olauncher.R
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentSettingsMenuBinding
 import app.olauncher.helper.applyThemeChoice
-import app.olauncher.helper.showToast
 
 /** Root of settings: a list of rows, each opening a sub page. */
 class SettingsMenuFragment : BaseFragment() {
@@ -55,16 +54,12 @@ class SettingsMenuFragment : BaseFragment() {
             selected = prefs.themeChoice
             onSelected = { applyThemeChoice(requireActivity(), prefs, it) }
         })
-        // Temporary: long press the title to reach options that have not moved to a new page yet.
-        binding.title.setOnLongClickListener { openLegacySettings(); true }
-        listOf(
-            binding.rowLanguage,
-            binding.rowTransparency, binding.rowBackup,
-        ).forEach { row -> row.setOnClickListener { requireContext().showToast(getString(R.string.coming_soon)) } }
-    }
-
-    private fun openLegacySettings() {
-        findNavController().navigate(R.id.action_settingsMenu_to_legacySettings)
+        binding.rowTransparency.setOnClickListener {
+            findNavController().navigate(R.id.action_settingsMenu_to_transparency)
+        }
+        binding.rowBackup.setOnClickListener {
+            findNavController().navigate(R.id.action_settingsMenu_to_backup)
+        }
     }
 
     override fun onDestroyView() {

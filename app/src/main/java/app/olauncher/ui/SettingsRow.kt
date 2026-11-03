@@ -1,0 +1,71 @@
+package app.olauncher.ui
+
+import android.content.Context
+import android.util.AttributeSet
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.widget.SwitchCompat
+import androidx.core.content.res.use
+import app.olauncher.R
+
+/**
+ * One reusable settings row: icon bubble, title, subtitle, and either a chevron or a switch.
+ * Declare it in XML with app:rowIcon / rowTitle / rowSubtitle / rowHasSwitch.
+ */
+class SettingsRow @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : LinearLayout(context, attrs) {
+
+    private val icon: ImageView
+    private val title: TextView
+    private val subtitle: TextView
+    private val chevron: ImageView
+    private val switch: SwitchCompat
+
+    init {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        setPadding(pad, pad, pad, pad)
+        isClickable = true
+        isFocusable = true
+        LayoutInflater.from(context).inflate(R.layout.view_settings_row, this, true)
+        icon = findViewById(R.id.rowIcon)
+        title = findViewById(R.id.rowTitle)
+        subtitle = findViewById(R.id.rowSubtitle)
+        chevron = findViewById(R.id.rowChevron)
+        switch = findViewById(R.id.rowSwitch)
+
+        context.obtainStyledAttributes(attrs, R.styleable.SettingsRow).use { a ->
+            a.getResourceId(R.styleable.SettingsRow_rowIcon, 0).takeIf { it != 0 }?.let(icon::setImageResource)
+            title.text = a.getString(R.styleable.SettingsRow_rowTitle)
+            setSubtitle(a.getString(R.styleable.SettingsRow_rowSubtitle))
+            setHasSwitch(a.getBoolean(R.styleable.SettingsRow_rowHasSwitch, false))
+        }
+    }
+
+    fun setSubtitle(text: CharSequence?) {
+        subtitle.text = text
+        subtitle.visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
+    }
+
+    fun setHasSwitch(has: Boolean) {
+        switch.visibility = if (has) View.VISIBLE else View.GONE
+        chevron.visibility = if (has) View.GONE else View.VISIBLE
+        // The whole row toggles the switch, not just the small control.
+        if (has) setOnClickListener { switch.toggle() }
+    }
+
+    var isChecked: Boolean
+        get() = switch.isChecked
+        set(value) { switch.isChecked = value }
+
+    fun setOnCheckedChangeListener(listener: (Boolean) -> Unit) {
+        switch.setOnCheckedChangeListener { _, checked -> listener(checked) }
+    }
+}

@@ -43,6 +43,21 @@
     </fragment>
     <fragment
         android:id="@+id/settingsFragment"
+        android:name="app.olauncher.ui.SettingsMenuFragment"
+        android:label="SettingsMenuFragment"
+        tools:layout="@layout/fragment_settings_menu">
+        <action
+            android:id="@+id/action_settingsMenu_to_legacySettings"
+            app:destination="@id/legacySettingsFragment"
+            app:enterAnim="@anim/fade_enter"
+            app:exitAnim="@anim/fade_exit"
+            app:popEnterAnim="@anim/fade_enter"
+            app:popExitAnim="@anim/fade_exit" />
+    </fragment>
+
+    <!-- Temporary: the old all-in-one page, until its options move into the new sub pages -->
+    <fragment
+        android:id="@+id/legacySettingsFragment"
         android:name="app.olauncher.ui.SettingsFragment"
         android:label="SettingsFragment"
         android:layout="@layout/fragment_settings">

@@ -177,4 +177,26 @@
     <string name="invalid_shortcut">Invalid shortcut</string>
     <string name="shortcut_not_found">Shortcut not found</string>
     <string name="unable_to_open_shortcut">Unable to open shortcut</string>
+
+    <!-- Settings menu -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_home_title">Home Settings</string>
+    <string name="settings_home_sub">Home Apps &amp; Appearance.</string>
+    <string name="settings_drawer_title">App Drawer</string>
+    <string name="settings_drawer_sub">Search &amp; Layout behavior.</string>
+    <string name="settings_gestures_title">Gestures</string>
+    <string name="settings_gestures_sub">Swipe &amp; Double Tap actions.</string>
+    <string name="settings_wallpaper_title">Wallpaper</string>
+    <string name="settings_wallpaper_sub">Background &amp; Immersion settings.</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_sub">Change app language.</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_sub">Switch Aesthetic</string>
+    <string name="settings_section_system">System</string>
+    <string name="settings_transparency_title">Transparency</string>
+    <string name="settings_transparency_sub">No tracking. No ads. No data collection.</string>
+    <string name="settings_backup_title">Backup &amp; Restore</string>
+    <string name="settings_backup_sub">Export or local data snapshots.</string>
+    <string name="settings_default_launcher_sub">Make this your home app.</string>
+    <string name="coming_soon">Coming soon</string>
 </resources>

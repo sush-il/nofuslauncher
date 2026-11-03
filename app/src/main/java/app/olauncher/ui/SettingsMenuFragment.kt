@@ -1,0 +1,55 @@
+package app.olauncher.ui
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.findNavController
+import app.olauncher.MainViewModel
+import app.olauncher.R
+import app.olauncher.databinding.FragmentSettingsMenuBinding
+import app.olauncher.helper.showToast
+
+/** Root of settings: a list of rows, each opening a sub page. */
+class SettingsMenuFragment : BaseFragment() {
+
+    private var _binding: FragmentSettingsMenuBinding? = null
+    private val binding get() = _binding!!
+    private lateinit var viewModel: MainViewModel
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentSettingsMenuBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel = ViewModelProvider(requireActivity())[MainViewModel::class.java]
+        viewModel.isOlauncherDefault()
+
+        binding.backButton.setOnClickListener { findNavController().popBackStack() }
+
+        // Hide the "set default" card once we are the default launcher.
+        viewModel.isOlauncherDefault.observe(viewLifecycleOwner) { isDefault ->
+            binding.defaultLauncherGroup.visibility = if (isDefault) View.GONE else View.VISIBLE
+        }
+        binding.rowDefaultLauncher.setOnClickListener { viewModel.resetLauncherLiveData.call() }
+
+        // Pages not built yet open the old all-in-one settings; the rest say "coming soon".
+        binding.rowHome.setOnClickListener { openLegacySettings() }
+        listOf(
+            binding.rowDrawer, binding.rowGestures, binding.rowWallpaper, binding.rowLanguage,
+            binding.rowTheme, binding.rowTransparency, binding.rowBackup,
+        ).forEach { row -> row.setOnClickListener { requireContext().showToast(getString(R.string.coming_soon)) } }
+    }
+
+    private fun openLegacySettings() {
+        findNavController().navigate(R.id.action_settingsMenu_to_legacySettings)
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
+    }
+}

@@ -13,6 +13,7 @@ import app.olauncher.R
 import app.olauncher.helper.themeColor
 import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -98,12 +99,19 @@ class WidgetGridView @JvmOverloads constructor(
         }
     }
 
-    /** How many cells a widget of this size in dp should cover, at the current (or a guessed) cell size. */
-    fun cellsFor(minWidthDp: Int, minHeightDp: Int, screenWidthPx: Int): Pair<Int, Int> {
+    /**
+     * How many cells a widget should cover. Uses the larger of its minimum size in dp and the size it asks for
+     * (target cells are in 4-column launcher cells, so they are scaled to our column count).
+     */
+    fun cellsFor(info: android.appwidget.AppWidgetProviderInfo, screenWidthPx: Int): Pair<Int, Int> {
         val cellDp = (if (width > 0) width else screenWidthPx) / density / columns
-        val w = ceil(minWidthDp / cellDp).toInt().coerceIn(1, columns)
-        val h = ceil(minHeightDp / cellDp).toInt().coerceIn(1, 6)
-        return Pair(w, h)
+        var w = ceil(info.minWidth / cellDp).toInt()
+        var h = ceil(info.minHeight / cellDp).toInt()
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            w = max(w, ceil(info.targetCellWidth * columns / 4.0).toInt())
+            h = max(h, ceil(info.targetCellHeight * columns / 4.0).toInt())
+        }
+        return Pair(w.coerceIn(1, columns), h.coerceIn(1, 8))
     }
 
     private fun overlaps(x: Int, y: Int, w: Int, h: Int, ignore: Tile?): Boolean = tiles.any {
@@ -209,15 +217,18 @@ class WidgetGridView @JvmOverloads constructor(
         val t = tile.y * c
         val r = (tile.x + tile.w) * c
         val b = (tile.y + tile.h) * c
-        if (x < l - handleZone || x > r + handleZone || y < t - handleZone || y > b + handleZone) return 0
+        // On small widgets the handle zones shrink, so the middle of the widget still moves it
+        val zx = min(handleZone, (r - l) / 3)
+        val zy = min(handleZone, (b - t) / 3)
+        if (x < l - zx || x > r + zx || y < t - zy || y > b + zy) return 0
         // Only the middle part of an edge is a handle, so corners and the body still move the widget
         val midX = x in (l + r) / 2 - 2.2f * handleZone..(l + r) / 2 + 2.2f * handleZone
         val midY = y in (t + b) / 2 - 2.2f * handleZone..(t + b) / 2 + 2.2f * handleZone
         var edges = 0
-        if (midY && kotlin.math.abs(x - l) <= handleZone) edges = edges or edgeLeft
-        if (midY && kotlin.math.abs(x - r) <= handleZone) edges = edges or edgeRight
-        if (midX && kotlin.math.abs(y - t) <= handleZone) edges = edges or edgeTop
-        if (midX && kotlin.math.abs(y - b) <= handleZone) edges = edges or edgeBottom
+        if (midY && kotlin.math.abs(x - l) <= zx) edges = edges or edgeLeft
+        if (midY && kotlin.math.abs(x - r) <= zx) edges = edges or edgeRight
+        if (midX && kotlin.math.abs(y - t) <= zy) edges = edges or edgeTop
+        if (midX && kotlin.math.abs(y - b) <= zy) edges = edges or edgeBottom
         // Prefer one edge: the nearest
         if (edges and (edges - 1) != 0) {
             val d = mapOf(

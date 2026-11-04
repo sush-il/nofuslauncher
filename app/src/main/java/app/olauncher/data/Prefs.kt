@@ -49,6 +49,7 @@ class Prefs(context: Context) {
     private val FOLDERS = "FOLDERS"
     private val WIDGET_PAGE = "WIDGET_PAGE"
     private val WIDGETS = "WIDGETS"
+    private val WIDGET_COLUMNS = "WIDGET_COLUMNS"
     private val SHOW_AZ_STRIP = "SHOW_AZ_STRIP"
     private val TRANSPARENT_DRAWER = "TRANSPARENT_DRAWER"
     private val SWIPE_DOWN_NOTIFICATIONS = "SWIPE_DOWN_NOTIFICATIONS"
@@ -299,6 +300,11 @@ class Prefs(context: Context) {
      * (column x, row y, width w and height h, all in cells). x = -1 means "not placed yet".
      */
     data class WidgetEntry(val id: Int, val mono: Boolean, val x: Int = -1, val y: Int = 0, val w: Int = 2, val h: Int = 2)
+
+    /** How many grid columns the saved widget positions were made for (the first grid had 4). */
+    var widgetGridColumns: Int
+        get() = prefs.getInt(WIDGET_COLUMNS, 4)
+        set(value) = prefs.edit { putInt(WIDGET_COLUMNS, value) }
 
     /** Widgets on the widget page. */
     var widgets: List<WidgetEntry>

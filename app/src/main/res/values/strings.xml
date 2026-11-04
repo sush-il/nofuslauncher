@@ -358,6 +358,7 @@
     <string name="widgets_none_found">No widgets found on this phone</string>
     <string name="widget_mono_on">Grayscale</string>
     <string name="widget_mono_off">Grayscale</string>
+    <string name="widgets_all_apps">All apps</string>
     <string name="widgets_edit">Edit</string>
     <string name="widgets_done">Done</string>
     <string name="widgets_no_space">Could not place that widget</string>

@@ -129,6 +129,7 @@ class WidgetsFragment : BaseFragment() {
         grid.clearTiles()
 
         // Forget widgets whose app was removed
+        migrateGrid()
         val all = prefs.widgets
         val alive = all.filter { manager.getAppWidgetInfo(it.id) != null }
         all.filter { it !in alive }.forEach { host.deleteAppWidgetId(it.id) }
@@ -167,6 +168,21 @@ class WidgetsFragment : BaseFragment() {
         updateEditBar()
     }
 
+    /** Saved positions are in cells. When the grid gets more columns, scale them (neighbours stay apart). */
+    private fun migrateGrid() {
+        val old = prefs.widgetGridColumns
+        val now = Constants.WIDGET_GRID_COLUMNS
+        if (old == now) return
+        prefs.widgets = prefs.widgets.map {
+            if (it.x < 0) it else {
+                val x = it.x * now / old
+                val y = it.y * now / old
+                it.copy(x = x, y = y, w = ((it.x + it.w) * now / old - x).coerceAtLeast(1), h = ((it.y + it.h) * now / old - y).coerceAtLeast(1))
+            }
+        }
+        prefs.widgetGridColumns = now
+    }
+
     private fun updateEditBar() {
         val entry = prefs.widgets.firstOrNull { it.id == selectedId }
         binding.editMono.isEnabled = entry != null
@@ -187,26 +203,21 @@ class WidgetsFragment : BaseFragment() {
     // ------------------------------------------------------------------ adding
 
     private fun pickProvider() {
-        val pm = requireContext().packageManager
         val providers = manager.installedProviders
             .filter { it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0 }
             .filter { it.provider.packageName != BuildConfig.APPLICATION_ID }
-            .map { info ->
-                val app = try {
-                    pm.getApplicationLabel(pm.getApplicationInfo(info.provider.packageName, 0)).toString()
-                } catch (e: Exception) {
-                    info.provider.packageName
-                }
-                Pair("$app · ${info.loadLabel(pm)}", info)
-            }
-            .sortedBy { it.first.lowercase() }
         if (providers.isEmpty()) {
             requireContext().showToast(getString(R.string.widgets_none_found))
             return
         }
-        ChoiceSheet(requireActivity(), getString(R.string.widgets_add), providers.map { it.first }) { index ->
-            startAdd(providers[index].second)
-        }.show()
+        val screenWidth = resources.displayMetrics.widthPixels
+        WidgetPickerSheet(
+            requireActivity(), getString(R.string.widgets_add), providers,
+            sizeLabel = { info ->
+                val (w, h) = binding.widgetGrid.cellsFor(info, screenWidth)
+                "$w x $h"
+            },
+        ) { startAdd(it) }.show()
     }
 
     private fun startAdd(info: AppWidgetProviderInfo) {
@@ -240,7 +251,7 @@ class WidgetsFragment : BaseFragment() {
         val info = manager.getAppWidgetInfo(id)
         val grid = binding.widgetGrid
         val screenWidth = resources.displayMetrics.widthPixels
-        val (w, h) = if (info != null) grid.cellsFor(info.minWidth, info.minHeight, screenWidth) else Pair(2, 2)
+        val (w, h) = if (info != null) grid.cellsFor(info, screenWidth) else Pair(2, 2)
         // Make sure the grid knows about the widgets that are already there
         val (x, y) = grid.findFreeSpot(w, h)
         prefs.widgets = prefs.widgets + Prefs.WidgetEntry(id, mono = false, x = x, y = y, w = w, h = h)

@@ -84,7 +84,7 @@ object Constants {
     const val REQUEST_CODE_LAUNCHER_SELECTOR = 678
     const val REQUEST_CODE_WIDGET_CONFIGURE = 679
     const val WIDGET_HOST_ID = 1024
-    const val WIDGET_GRID_COLUMNS = 4
+    const val WIDGET_GRID_COLUMNS = 6
 
     const val HINT_RATE_US = 15
 

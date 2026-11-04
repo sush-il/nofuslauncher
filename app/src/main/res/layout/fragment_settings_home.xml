@@ -50,13 +50,6 @@
                     app:rowTitle="@string/sheet_rearrange" />
 
                 <app.olauncher.ui.SettingsRow
-                    android:id="@+id/rowAlignment"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:rowIcon="@drawable/ic_nav_align"
-                    app:rowTitle="@string/alignment_title" />
-
-                <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowDots"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -102,13 +95,6 @@
                     app:rowTitle="@string/dot_matrix_title" />
 
                 <app.olauncher.ui.SettingsRow
-                    android:id="@+id/rowClockAlignment"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:rowIcon="@drawable/ic_nav_align"
-                    app:rowTitle="@string/clock_alignment_title" />
-
-                <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowTotalTime"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -151,6 +137,20 @@
                     app:rowIcon="@drawable/ic_nav_reorder"
                     app:rowSubtitle="@string/block_gap_sub"
                     app:rowTitle="@string/block_gap_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowAlignment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_align"
+                    app:rowTitle="@string/alignment_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowClockAlignment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_align"
+                    app:rowTitle="@string/clock_alignment_title" />
             </LinearLayout>
 
             <TextView

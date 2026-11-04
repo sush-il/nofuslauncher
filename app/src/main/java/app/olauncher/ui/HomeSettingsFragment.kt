@@ -61,11 +61,12 @@ class HomeSettingsFragment : BaseFragment() {
             RearrangeDialog.forHomeBlocks(requireActivity(), prefs) { viewModel.refreshHome(false) }
         }
         binding.rowStackPosition.setOnClickListener {
-            val names = listOf(R.string.stack_spread, R.string.stack_top, R.string.stack_center, R.string.stack_bottom).map { getString(it) }
-            ChoiceSheet(requireActivity(), getString(R.string.stack_position_title), names, checked = setOf(prefs.homeStackAlignment)) { index ->
-                prefs.homeStackAlignment = index
+            val names = positionOptions.map { getString(it.first) }
+            ChoiceSheet(requireActivity(), getString(R.string.stack_position_title), names, checked = setOf(positionIndex())) { index ->
+                prefs.homeStackAlignment = positionOptions[index].second
+                prefs.homeBottomAlignment = positionOptions[index].third
                 populateStack()
-                viewModel.refreshHome(false)
+                viewModel.updateHomeAlignment(prefs.homeAlignment) // home redraws with the new position
             }.show()
         }
         binding.rowBlockGap.setOnClickListener {
@@ -147,17 +148,21 @@ class HomeSettingsFragment : BaseFragment() {
         R.string.gap_none, R.string.gap_tight, R.string.gap_small, R.string.gap_medium, R.string.gap_large, R.string.gap_xlarge,
     ).map { getString(it) }
 
+    /** The vertical position choices: label, stack alignment, and whether the apps hug the bottom (spread only). */
+    private val positionOptions = listOf(
+        Triple(R.string.stack_spread, Constants.STACK_SPREAD, false),
+        Triple(R.string.stack_spread_bottom, Constants.STACK_SPREAD, true),
+        Triple(R.string.stack_top, Constants.STACK_TOP, false),
+        Triple(R.string.stack_center, Constants.STACK_CENTER, false),
+        Triple(R.string.stack_bottom, Constants.STACK_BOTTOM, false),
+    )
+
+    private fun positionIndex() = positionOptions.indexOfFirst {
+        it.second == prefs.homeStackAlignment && (it.second != Constants.STACK_SPREAD || it.third == prefs.homeBottomAlignment)
+    }.coerceAtLeast(0)
+
     private fun populateStack() {
-        binding.rowStackPosition.setSubtitle(
-            getString(
-                when (prefs.homeStackAlignment) {
-                    Constants.STACK_TOP -> R.string.stack_top
-                    Constants.STACK_CENTER -> R.string.stack_center
-                    Constants.STACK_BOTTOM -> R.string.stack_bottom
-                    else -> R.string.stack_spread
-                }
-            )
-        )
+        binding.rowStackPosition.setSubtitle(getString(positionOptions[positionIndex()].first))
         binding.rowBlockGap.setSubtitle(gapNames()[Constants.BLOCK_GAPS_DP.indexOf(prefs.homeBlockGap).coerceAtLeast(0)])
     }
 
@@ -233,23 +238,9 @@ class HomeSettingsFragment : BaseFragment() {
     private fun showAlignmentMenu() {
         ChoiceSheet(
             requireActivity(), getString(R.string.alignment_title),
-            listOf(
-                getString(R.string.left), getString(R.string.center), getString(R.string.right),
-                getString(if (prefs.homeBottomAlignment) R.string.bottom_on else R.string.bottom_off),
-            ),
+            listOf(getString(R.string.left), getString(R.string.center), getString(R.string.right)),
             checked = setOf(gravityIndex(prefs.homeAlignment)),
-        ) { index ->
-            if (index == 3) toggleBottomAlignment() else viewModel.updateHomeAlignment(gravityOf(index))
-        }.show()
-    }
-
-    private fun toggleBottomAlignment() {
-        if (viewModel.isOlauncherDefault.value != true) {
-            requireContext().showToast(getString(R.string.please_set_olauncher_as_default_first), Toast.LENGTH_LONG)
-            return
-        }
-        prefs.homeBottomAlignment = !prefs.homeBottomAlignment
-        viewModel.updateHomeAlignment(prefs.homeAlignment)
+        ) { index -> viewModel.updateHomeAlignment(gravityOf(index)) }.show()
     }
 
     override fun onDestroyView() {

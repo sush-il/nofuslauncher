@@ -205,7 +205,6 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                     prefs.dailyWallpaper = false
                     viewModel.cancelWallpaperWorker()
                 }
-                prefs.homeBottomAlignment = false
                 setHomeAlignment()
             }
             if (binding.firstRunTips.isVisible) return@Observer

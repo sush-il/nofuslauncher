@@ -213,7 +213,7 @@
     <string name="clock_date_on">Clock and date shown</string>
     <string name="clock_date_date_only">Date only</string>
     <string name="clock_date_off">Hidden</string>
-    <string name="alignment_title">Alignment</string>
+    <string name="alignment_title">Apps alignment</string>
     <string name="status_bar_sub">Show the system status bar.</string>
     <string name="bold_font_sub">Use heavier text everywhere.</string>
     <string name="dot_matrix_title">Dot-Matrix Clock</string>
@@ -353,8 +353,9 @@
     <string name="arrange_home_title">Arrange home</string>
     <string name="arrange_home_sub">Move the clock, screen time and apps up or down.</string>
     <string name="stack_position_title">Vertical position</string>
-    <string name="stack_position_sub">Where the clock and apps sit. Spread: clock on top, apps centred.</string>
-    <string name="stack_spread">Spread</string>
+    <string name="stack_position_sub">Where the clock and apps sit on the screen.</string>
+    <string name="stack_spread">Spread, apps centred</string>
+    <string name="stack_spread_bottom">Spread, apps at bottom</string>
     <string name="stack_top">Top</string>
     <string name="stack_center">Center</string>
     <string name="stack_bottom">Bottom</string>

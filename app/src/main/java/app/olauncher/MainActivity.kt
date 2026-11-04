@@ -55,6 +55,8 @@ class MainActivity : AppCompatActivity() {
     private var profileReceiver: BroadcastReceiver? = null
     private var launcherAppsCallback: LauncherApps.Callback? = null
     private var messageDialog: OlDialog? = null
+    /** The light/dark mode this activity was built with. If the system flips while "Auto" is on, we rebuild. */
+    private var appliedNightMode = AppCompatDelegate.MODE_NIGHT_YES
 
     override fun attachBaseContext(context: Context) {
         val newConfig = Configuration(context.resources.configuration)
@@ -66,7 +68,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = Prefs(this)
         if (isEinkDisplay()) prefs.appTheme = AppCompatDelegate.MODE_NIGHT_NO
-        AppCompatDelegate.setDefaultNightMode(prefs.nightMode())
+        appliedNightMode = prefs.nightMode()
+        AppCompatDelegate.setDefaultNightMode(appliedNightMode)
         super.onCreate(savedInstanceState)
         FontChoice.overlays.getOrNull(prefs.fontChoice)?.takeIf { it != 0 }?.let { theme.applyStyle(it, true) }
         if (prefs.boldFont) theme.applyStyle(R.style.BoldFontOverlay, true)
@@ -178,7 +181,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        AppCompatDelegate.setDefaultNightMode(prefs.nightMode())
+        // We handle uiMode ourselves, so nothing rebuilds the screens (window colour, text colours) on its own
+        if (prefs.nightMode() != appliedNightMode) recreate()
     }
 
     private fun initObservers(viewModel: MainViewModel) {

@@ -294,20 +294,32 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean(WIDGET_PAGE, false)
         set(value) = prefs.edit { putBoolean(WIDGET_PAGE, value) }
 
-    /** A widget on the widget page: the id Android gave it, and whether it is shown in grayscale. */
-    data class WidgetEntry(val id: Int, val mono: Boolean)
+    /**
+     * A widget on the widget page: the id Android gave it, whether it is grayscale, and where it sits on the grid
+     * (column x, row y, width w and height h, all in cells). x = -1 means "not placed yet".
+     */
+    data class WidgetEntry(val id: Int, val mono: Boolean, val x: Int = -1, val y: Int = 0, val w: Int = 2, val h: Int = 2)
 
-    /** Widgets on the widget page, in order. */
+    /** Widgets on the widget page. */
     var widgets: List<WidgetEntry>
         get() = try {
             val array = JSONArray(prefs.getString(WIDGETS, "[]"))
-            List(array.length()) { i -> array.getJSONObject(i).let { WidgetEntry(it.getInt("id"), it.optBoolean("mono", false)) } }
+            List(array.length()) { i ->
+                array.getJSONObject(i).let {
+                    WidgetEntry(
+                        it.getInt("id"), it.optBoolean("mono", false),
+                        it.optInt("x", -1), it.optInt("y", 0), it.optInt("w", 2), it.optInt("h", 2),
+                    )
+                }
+            }
         } catch (e: Exception) {
             emptyList()
         }
         set(value) {
             val array = JSONArray()
-            value.forEach { array.put(JSONObject().put("id", it.id).put("mono", it.mono)) }
+            value.forEach {
+                array.put(JSONObject().put("id", it.id).put("mono", it.mono).put("x", it.x).put("y", it.y).put("w", it.w).put("h", it.h))
+            }
             prefs.edit { putString(WIDGETS, array.toString()) }
         }
 

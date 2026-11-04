@@ -60,19 +60,19 @@ class GesturesSettingsFragment : BaseFragment() {
         viewModel.updateSwipeApps.observe(viewLifecycleOwner) { populateSwipeApps() }
     }
 
-    // With the widget page on, swipe left belongs to it: the swipe left rows wait (nothing is lost, they come back)
+    // With the widget page on, swipe right belongs to it: the swipe right rows wait (nothing is lost, they come back)
     private fun refreshSwipeLeftState() {
         val paused = prefs.widgetPageEnabled
-        binding.rowSwipeLeft.setRowEnabled(!paused)
-        binding.rowSwipeLeftApp.setRowEnabled(!paused)
+        binding.rowSwipeRight.setRowEnabled(!paused)
+        binding.rowSwipeRightApp.setRowEnabled(!paused)
         populateSwipeApps()
     }
 
     private fun populateSwipeApps() {
-        binding.rowSwipeLeftApp.setSubtitle(
-            if (prefs.widgetPageEnabled) getString(R.string.widget_paused) else prefs.appNameSwipeLeft
+        binding.rowSwipeLeftApp.setSubtitle(prefs.appNameSwipeLeft)
+        binding.rowSwipeRightApp.setSubtitle(
+            if (prefs.widgetPageEnabled) getString(R.string.widget_paused) else prefs.appNameSwipeRight
         )
-        binding.rowSwipeRightApp.setSubtitle(prefs.appNameSwipeRight)
     }
 
     private fun pickApp(enabled: Boolean, flag: Int) {

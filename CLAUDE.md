@@ -48,7 +48,7 @@ Single activity (`MainActivity`) with a navigation graph (`res/navigation/nav_gr
 `MainViewModel` is shared by all fragments (app list, usage stats, events). `Prefs` wraps one SharedPreferences file.
 
 **Screens (fragments)**: `HomeFragment` (clock, date, home apps, screen-time pill), `AppDrawerFragment` (search, folders, A-Z strip,
-app list), `WidgetsFragment` (widget page), `SettingsMenuFragment` and its sub pages `HomeSettings`, `DrawerSettings`, `GesturesSettings`,
+app list), `WidgetsFragment` (widget page: 4-column grid, Edit mode to move/resize), `SettingsMenuFragment` and its sub pages `HomeSettings`, `DrawerSettings`, `GesturesSettings`,
 `WallpaperSettings`, `FontSettings` (Typography), `FoldersSettings`, `FolderEdit`, `TransparencySettings`, `BackupSettings`.
 
 **Bottom sheets/dialogs** (all slide up, drag down to close, built on `DragDismissLayout`): `AppActionsDialog` (long press an app, drawer or home),
@@ -64,7 +64,8 @@ ItemDecoration, no extra list rows).
   `writeHomeSlots()`, `compactHomeApps()`, `setHomeApp()`, `homeSlotOf()`. Empty slots are hidden on home. An app can be on home only once.
   `homeAppsNum` is how many slots are shown.
 - **Folders**: JSON in prefs (`AppFolder(name, apps)`, app id = `package|user`, same key format as hidden apps). In the drawer they are `AppModel.FolderRow` items.
-- **Widgets**: JSON list of `WidgetEntry(id, mono)` in prefs. Widget ids belong to the phone and cannot be backed up.
+- **Widgets**: JSON list of `WidgetEntry(id, mono, x, y, w, h)` in prefs (grid cells; `x = -1` = not placed yet). Widget ids belong to the phone and cannot be backed up.
+  They are hosted with the **application context** on purpose: an Activity context makes AppCompat swap `ImageView` for `AppCompatImageView` inside the widget, RemoteViews cannot drive it, and the widget shows "Couldn't add widget". `WidgetGridView` does the grid, drag and edge-handle resize.
 - **Backup** (`data/BackupManager.kt`): JSON `{metadata, data}` with a flat `data` map. Settings the reference launcher also has use **the same key names and
   value formats** (`favoriteApps`, `completelyHiddenApps`, `customAppNames`, `appGroups`, `classicHomeAlignment`, `app_theme_preference` 0 auto/1 black/2 dark grey/3 white, ...).
   Our own settings use their own keys in the same map. Unknown keys are ignored on import. If you add a setting, add it to export and import.
@@ -84,7 +85,7 @@ ItemDecoration, no extra list rows).
 
 ### Behaviours worth knowing
 - Swipe up opens the drawer (transition style is a setting; default is the original gentle crossfade). Swipe down opens the notification shade (toggle). Long press opens quick settings (toggle).
-- Swipe left opens the swipe-left app, unless the **widget page** is on; then swipe left opens the widget page and the swipe-left app is paused (its settings rows grey out).
+- Swipe left opens the swipe-left app. Swipe right opens the swipe-right app, unless the **widget page** is on; then swipe right opens the widget page (slides in from the left) and the swipe-right app is paused (its settings rows grey out).
 - Per-app time uses usage stats (`EventLogWrapper`), refreshed at most once a minute, optional, needs "usage access".
 - Long-press an app in the drawer: sheet with add to home / remove from home, hide, folder, screen time, app info, uninstall, rename (pencil).
   Long-press a home app: remove from home, change app, folder, rearrange, screen time, app info, uninstall, rename.
@@ -102,15 +103,15 @@ ItemDecoration, no extra list rows).
 - [x] Themes: auto/black/dark grey/white, light and dark, circular reveal, quick settings sheet, wallpaper source + immersive colour, transparent drawer
 - [x] Typography: 5 fonts, text size, bold
 - [x] Gestures: swipe left/right apps (with toggles), swipe down, long press toggles
-- [x] Widget page (swipe left): widgets from other apps, one per card, per-widget monochrome, reorder/remove (needs on-device check of the add flow)
+- [x] Widget page: widgets from other apps, grid with Edit mode (move, resize by edge handles, per-widget grayscale, remove), opens on swipe right
 - [x] Transparency page, Backup & Restore (reference-compatible JSON)
-- [ ] Widget page extras: invert option for monochrome, widget resize, show the page's first-time hint
+- [ ] Widget page extras: invert option for monochrome, show the page's first-time hint
 - [ ] Our own built-in widgets (the screen-time pill is the only one so far); more settings keys the reference format has but we do not
 - [ ] Theme the settings pages by the "dark grey" choice (they use the dark palette)
 
 ## Next steps / known gaps
 
-1. Verify on the phone: adding a widget end to end (permission prompt, setup screen, update while page is open), monochrome look, reorder/remove.
+1. Verify on the phone: adding a widget end to end (bind permission prompt, finishing a setup screen), monochrome look, remove. Checked: render, move/resize persist, setup screen opens, cancel is clean.
 2. Not yet verified on a device: first-run default home apps (needs a fresh install), the drawer in light mode, landscape, importing the reference launcher's backup file, the swipe-up animation feel.
 3. Widgets from other apps cannot match our design; monochrome is the only styling. Consider an invert mode for dark backgrounds.
 4. Change the package id before release; replace the launcher icon and name strings in other languages (only English strings were added).

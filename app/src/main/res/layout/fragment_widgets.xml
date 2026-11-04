@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/surfaceBase"
@@ -10,6 +11,7 @@
         layout="@layout/include_settings_bar" />
 
     <ScrollView
+        android:id="@+id/widgetScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -17,12 +19,56 @@
         android:scrollbars="none">
 
         <LinearLayout
-            android:id="@+id/widgetList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="15dp"
             android:paddingTop="8dp"
-            android:paddingBottom="56dp" />
+            android:paddingBottom="24dp">
+
+            <app.olauncher.ui.WidgetGridView
+                android:id="@+id/widgetGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <app.olauncher.ui.SettingsRow
+                android:id="@+id/widgetAddRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="5dp"
+                android:background="@drawable/bg_settings_card"
+                android:visibility="gone"
+                app:rowIcon="@drawable/ic_add"
+                app:rowSubtitle="@string/widgets_add_sub"
+                app:rowTitle="@string/widgets_add" />
+        </LinearLayout>
     </ScrollView>
+
+    <!-- Edit mode actions -->
+    <LinearLayout
+        android:id="@+id/editBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/surfaceBar"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/editAdd"
+            style="@style/WidgetEditChip"
+            android:text="@string/widgets_add" />
+
+        <TextView
+            android:id="@+id/editMono"
+            style="@style/WidgetEditChip"
+            android:text="@string/widget_mono_off" />
+
+        <TextView
+            android:id="@+id/editRemove"
+            style="@style/WidgetEditChip"
+            android:text="@string/widget_remove" />
+    </LinearLayout>
 </LinearLayout>

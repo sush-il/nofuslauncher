@@ -13,9 +13,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import app.olauncher.BuildConfig
@@ -27,8 +28,9 @@ import app.olauncher.databinding.FragmentWidgetsBinding
 import app.olauncher.helper.showToast
 
 /**
- * The widget page (swipe left on home). Hosts widgets from other apps, one per row, each in a rounded card
- * with an optional grayscale filter. Widgets only update while this page is on screen.
+ * The widget page (swipe right on home). Hosts widgets from other apps on a grid. Tap Edit to move widgets,
+ * resize them from the handles on their edges, set grayscale or remove them. Widgets only update while this
+ * page is on screen.
  */
 class WidgetsFragment : BaseFragment() {
 
@@ -40,6 +42,8 @@ class WidgetsFragment : BaseFragment() {
     private val binding get() = _binding!!
 
     private var pendingId = -1
+    private var editing = false
+    private var selectedId: Int? = null
 
     private val bindLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) afterBound(pendingId) else cancelPending()
@@ -57,8 +61,41 @@ class WidgetsFragment : BaseFragment() {
         host = AppWidgetHost(requireContext().applicationContext, Constants.WIDGET_HOST_ID)
         manager = AppWidgetManager.getInstance(requireContext())
 
+        // Keep the edit bar above the gesture/navigation bar
+        val barPad = binding.editBar.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.editBar) { v, insets ->
+            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            v.updatePadding(bottom = barPad + nav)
+            insets
+        }
         binding.bar.pageTitle.setText(R.string.widgets_title)
         binding.bar.backButton.setOnClickListener { findNavController().popBackStack() }
+        binding.bar.barAction.setOnClickListener { setEditing(!editing) }
+
+        binding.widgetGrid.columns = Constants.WIDGET_GRID_COLUMNS
+        binding.widgetGrid.onSelected = {
+            selectedId = it
+            updateEditBar()
+        }
+        binding.widgetGrid.onTileChanged = { tile ->
+            prefs.widgets = prefs.widgets.map {
+                if (it.id == tile.id) it.copy(x = tile.x, y = tile.y, w = tile.w, h = tile.h) else it
+            }
+        }
+        binding.widgetAddRow.setOnClickListener { pickProvider() }
+        binding.editAdd.setOnClickListener { pickProvider() }
+        binding.editMono.setOnClickListener {
+            val id = selectedId ?: return@setOnClickListener
+            prefs.widgets = prefs.widgets.map { if (it.id == id) it.copy(mono = !it.mono) else it }
+            render()
+        }
+        binding.editRemove.setOnClickListener {
+            val id = selectedId ?: return@setOnClickListener
+            host.deleteAppWidgetId(id)
+            prefs.widgets = prefs.widgets.filterNot { it.id == id }
+            selectedId = null
+            render()
+        }
 
         // A widget with its own setup screen reports back through the activity
         viewModel.widgetConfigResult.observe(viewLifecycleOwner) { (resultCode, id) ->
@@ -79,49 +116,65 @@ class WidgetsFragment : BaseFragment() {
         super.onStop()
     }
 
-    // ------------------------------------------------------------------ list
+    // ------------------------------------------------------------------ grid
+
+    private fun setEditing(on: Boolean) {
+        editing = on
+        if (!on) selectedId = null
+        render()
+    }
 
     private fun render() {
-        val list = binding.widgetList
-        list.removeAllViews()
+        val grid = binding.widgetGrid
+        grid.clearTiles()
 
         // Forget widgets whose app was removed
         val all = prefs.widgets
         val alive = all.filter { manager.getAppWidgetInfo(it.id) != null }
-        if (alive.size != all.size) {
-            all.filter { it !in alive }.forEach { host.deleteAppWidgetId(it.id) }
-            prefs.widgets = alive
-        }
-        alive.forEach { list.addView(card(it)) }
+        all.filter { it !in alive }.forEach { host.deleteAppWidgetId(it.id) }
 
-        list.addView(SettingsRow(requireContext()).apply {
-            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            setBackgroundResource(R.drawable.bg_settings_card)
-            setIcon(R.drawable.ic_add)
-            setTitle(getString(R.string.widgets_add))
-            setSubtitle(getString(R.string.widgets_add_sub))
-            setOnClickListener { pickProvider() }
-        })
+        // Widgets from before the grid existed have no spot yet: put them in the first free one
+        val placed = alive.filter { it.x >= 0 }
+        val unplaced = alive.filter { it.x < 0 }
+        val entries = placed.toMutableList()
+        val occupied = WidgetGridView(requireContext()).also { it.columns = grid.columns }
+        placed.forEach { occupied.addTile(it.id, View(requireContext()), it.x, it.y, it.w, it.h) }
+        unplaced.forEach {
+            val w = it.w.coerceIn(1, grid.columns)
+            val (x, y) = occupied.findFreeSpot(w, it.h)
+            val entry = it.copy(x = x, y = y, w = w)
+            occupied.addTile(entry.id, View(requireContext()), x, y, w, it.h)
+            entries += entry
+        }
+        if (entries != all) prefs.widgets = entries.sortedBy { e -> alive.indexOfFirst { it.id == e.id } }
+
+        entries.forEach { entry ->
+            val info = manager.getAppWidgetInfo(entry.id)
+            // Application context on purpose: an Activity context makes AppCompat swap ImageView for
+            // AppCompatImageView inside the widget, and RemoteViews cannot drive that ("Couldn't add widget")
+            val hostView = host.createView(requireContext().applicationContext, entry.id, info)
+            applyMonochrome(hostView, entry.mono)
+            grid.addTile(entry.id, hostView, entry.x, entry.y, entry.w, entry.h)
+        }
+        grid.editMode = editing
+        grid.selectById(selectedId)
+
+        val empty = entries.isEmpty()
+        binding.widgetAddRow.visibility = if (empty && !editing) View.VISIBLE else View.GONE
+        binding.bar.barAction.visibility = if (empty && !editing) View.GONE else View.VISIBLE
+        binding.bar.barAction.setText(if (editing) R.string.widgets_done else R.string.widgets_edit)
+        binding.editBar.visibility = if (editing) View.VISIBLE else View.GONE
+        updateEditBar()
     }
 
-    private fun card(entry: Prefs.WidgetEntry): View {
-        val info = manager.getAppWidgetInfo(entry.id)
-        val card = LayoutInflater.from(requireContext()).inflate(R.layout.item_widget_card, binding.widgetList, false)
-        val holder = card.findViewById<FrameLayout>(R.id.widgetHolder)
-        val density = resources.displayMetrics.density
-
-        val hostView = host.createView(requireContext(), entry.id, info)
-        applyMonochrome(hostView, entry.mono)
-        val height = maxOf(info.minHeight, (80 * density).toInt())
-        holder.addView(hostView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
-        // Tell the widget how much room it has, so it can pick a layout
-        holder.post {
-            val widthDp = (holder.width / density).toInt()
-            val heightDp = (height / density).toInt()
-            hostView.updateAppWidgetSize(null, widthDp, heightDp, widthDp, heightDp)
-        }
-        card.findViewById<ImageView>(R.id.widgetMore).setOnClickListener { showOptions(entry, info) }
-        return card
+    private fun updateEditBar() {
+        val entry = prefs.widgets.firstOrNull { it.id == selectedId }
+        binding.editMono.isEnabled = entry != null
+        binding.editRemove.isEnabled = entry != null
+        binding.editMono.alpha = if (entry != null) 1f else 0.4f
+        binding.editRemove.alpha = if (entry != null) 1f else 0.4f
+        // Grayscale chip looks pressed while it is on
+        binding.editMono.setBackgroundResource(if (entry?.mono == true) R.drawable.bg_choice_chip_selected else R.drawable.bg_choice_chip)
     }
 
     private fun applyMonochrome(view: AppWidgetHostView, on: Boolean) {
@@ -129,34 +182,6 @@ class WidgetsFragment : BaseFragment() {
             val paint = Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) }) }
             view.setLayerType(View.LAYER_TYPE_HARDWARE, paint)
         } else view.setLayerType(View.LAYER_TYPE_NONE, null)
-    }
-
-    private fun showOptions(entry: Prefs.WidgetEntry, info: AppWidgetProviderInfo) {
-        val list = prefs.widgets
-        val index = list.indexOfFirst { it.id == entry.id }
-        val actions = mutableListOf<Pair<String, () -> Unit>>()
-        actions += getString(if (entry.mono) R.string.widget_mono_on else R.string.widget_mono_off) to {
-            prefs.widgets = list.map { if (it.id == entry.id) it.copy(mono = !it.mono) else it }
-            render()
-        }
-        if (index > 0) actions += getString(R.string.widget_move_up) to { move(index, index - 1) }
-        if (index < list.size - 1) actions += getString(R.string.widget_move_down) to { move(index, index + 1) }
-        actions += getString(R.string.widget_remove) to {
-            host.deleteAppWidgetId(entry.id)
-            prefs.widgets = list.filterNot { it.id == entry.id }
-            render()
-        }
-        ChoiceSheet(
-            requireActivity(), info.loadLabel(requireContext().packageManager),
-            actions.map { it.first }, checked = if (entry.mono) setOf(0) else emptySet(),
-        ) { actions[it].second() }.show()
-    }
-
-    private fun move(from: Int, to: Int) {
-        val list = prefs.widgets.toMutableList()
-        list.add(to, list.removeAt(from))
-        prefs.widgets = list
-        render()
     }
 
     // ------------------------------------------------------------------ adding
@@ -212,7 +237,16 @@ class WidgetsFragment : BaseFragment() {
 
     private fun addWidget(id: Int) {
         pendingId = -1
-        prefs.widgets = prefs.widgets + Prefs.WidgetEntry(id, mono = false)
+        val info = manager.getAppWidgetInfo(id)
+        val grid = binding.widgetGrid
+        val screenWidth = resources.displayMetrics.widthPixels
+        val (w, h) = if (info != null) grid.cellsFor(info.minWidth, info.minHeight, screenWidth) else Pair(2, 2)
+        // Make sure the grid knows about the widgets that are already there
+        val (x, y) = grid.findFreeSpot(w, h)
+        prefs.widgets = prefs.widgets + Prefs.WidgetEntry(id, mono = false, x = x, y = y, w = w, h = h)
+        // After adding, jump into edit mode with the new widget selected, so it can be resized right away
+        editing = true
+        selectedId = id
         render()
     }
 

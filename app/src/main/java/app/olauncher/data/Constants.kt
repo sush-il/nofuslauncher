@@ -86,6 +86,12 @@ object Constants {
     const val WIDGET_HOST_ID = 1024
     const val WIDGET_GRID_COLUMNS = 6
 
+    /** The blocks on the home screen, in the default order (top to bottom). */
+    const val BLOCK_CLOCK = "clock"
+    const val BLOCK_SCREEN_TIME = "screenTime"
+    const val BLOCK_APPS = "apps"
+    val HOME_BLOCKS = listOf(BLOCK_CLOCK, BLOCK_SCREEN_TIME, BLOCK_APPS)
+
     const val HINT_RATE_US = 15
 
     const val LONG_PRESS_DELAY_MS = 150L

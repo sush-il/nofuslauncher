@@ -48,12 +48,12 @@ Single activity (`MainActivity`) with a navigation graph (`res/navigation/nav_gr
 `MainViewModel` is shared by all fragments (app list, usage stats, events). `Prefs` wraps one SharedPreferences file.
 
 **Screens (fragments)**: `HomeFragment` (clock, date, home apps, screen-time pill), `AppDrawerFragment` (search, folders, A-Z strip,
-app list), `WidgetsFragment` (widget page: 6-column grid, Edit mode to move/resize; `WidgetPickerSheet` adds widgets: app list, then that app's widgets with previews), `SettingsMenuFragment` and its sub pages `HomeSettings`, `DrawerSettings`, `GesturesSettings`,
+app list), `WidgetsFragment` (widget page: 6-column grid, Edit mode to move/resize, swipe left goes back, no back button; `WidgetPickerSheet` adds widgets: app list, then that app's widgets with previews), `SettingsMenuFragment` and its sub pages `HomeSettings`, `DrawerSettings`, `GesturesSettings`,
 `WallpaperSettings`, `FontSettings` (Typography), `FoldersSettings`, `FolderEdit`, `TransparencySettings`, `BackupSettings`.
 
 **Bottom sheets/dialogs** (all slide up, drag down to close, built on `DragDismissLayout`): `WidgetPickerSheet` (grouped widget picker), `AppActionsDialog` (long press an app, drawer or home),
 `FolderSheetDialog` (open a folder), `ChoiceSheet` (replaces popup menus: list or number chips), `QuickSettingsDialog` (long press home),
-`RearrangeDialog` (drag to reorder home apps).
+`RearrangeDialog` (drag to reorder rows; used for the home apps and for the home blocks).
 
 **Custom views**: `SettingsRow` (every settings row: icon bubble, title, subtitle, chevron/switch/custom trailing view),
 `AlphabetRailView` (A-Z strip), `ThemeCirclesView` (theme/colour circles), `AppLetterDecoration` (letter headers drawn by an
@@ -66,6 +66,7 @@ ItemDecoration, no extra list rows).
 - **Folders**: JSON in prefs (`AppFolder(name, apps)`, app id = `package|user`, same key format as hidden apps). In the drawer they are `AppModel.FolderRow` items.
 - **Widgets**: JSON list of `WidgetEntry(id, mono, x, y, w, h)` in prefs (grid cells; `x = -1` = not placed yet; `Prefs.widgetGridColumns` records the column count they were saved for, `WidgetsFragment.migrateGrid()` rescales when `Constants.WIDGET_GRID_COLUMNS` changes). Widget ids belong to the phone and cannot be backed up.
   They are hosted with the **application context** on purpose: an Activity context makes AppCompat swap `ImageView` for `AppCompatImageView` inside the widget, RemoteViews cannot drive it, and the widget shows "Couldn't add widget". `WidgetGridView` does the grid, drag and edge-handle resize.
+- **Home blocks**: `fragment_home.xml` (and the landscape copy) is a vertical `homeBlocks` stack of three direct children: `dateTimeLayout` (clock), `tvScreenTime` (pill) and `homeAppsLayout` (apps, takes the remaining height). `Prefs.homeBlockOrder` holds their order; `HomeFragment.applyBlockOrder()` moves the views. Change the order in Home settings > Arrange home. New blocks (our own widgets) should be added as more children plus an entry in `Constants.HOME_BLOCKS`.
 - **Backup** (`data/BackupManager.kt`): JSON `{metadata, data}` with a flat `data` map. Settings the reference launcher also has use **the same key names and
   value formats** (`favoriteApps`, `completelyHiddenApps`, `customAppNames`, `appGroups`, `classicHomeAlignment`, `app_theme_preference` 0 auto/1 black/2 dark grey/3 white, ...).
   Our own settings use their own keys in the same map. Unknown keys are ignored on import. If you add a setting, add it to export and import.
@@ -96,6 +97,7 @@ ItemDecoration, no extra list rows).
 
 - [x] Text-only home: clock (optional dot-matrix style), date, home apps (0-8), alignment, clock alignment, bullet dots, status bar toggle
 - [x] Per-app time on home and in the drawer (optional); total screen-time pill on home (optional, on by default)
+- [x] Home blocks (clock, screen time, apps) can be reordered: Home settings > Arrange home
 - [x] Home app sheet, Rearrange apps (drag), add to home goes to the end, no duplicates, empty slots hidden, first-run default apps
 - [x] App drawer: pill search, letter headers, A-Z strip (A-Z and #, bulge + circle animation, side and on/off settings), hidden apps, Google/system app visibility,
   private space, auto-keyboard (off by default), label alignment, transition style

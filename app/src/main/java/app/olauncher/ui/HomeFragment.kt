@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
@@ -326,26 +327,35 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         viewModel.getTodaysScreenTime()
         binding.tvScreenTime.visibility = View.VISIBLE
 
-        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val horizontalMargin = if (isLandscape) 64.dpToPx() else 10.dpToPx()
-        val marginTop = if (isLandscape) {
-            if (prefs.dateTimeVisibility == Constants.DateTime.DATE_ONLY) 36.dpToPx() else 56.dpToPx()
-        } else {
-            if (prefs.dateTimeVisibility == Constants.DateTime.DATE_ONLY) 45.dpToPx() else 72.dpToPx()
-        }
-        val params = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT
+        // The pill is its own block now: it sits under or over the clock, lined up the same way as the clock
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            topMargin = marginTop
-            marginStart = horizontalMargin
-            marginEnd = horizontalMargin
-            gravity = if (prefs.homeAlignment == Gravity.END) Gravity.START else Gravity.END
+            topMargin = 8.dpToPx()
+            bottomMargin = 8.dpToPx()
+            gravity = prefs.clockAlignment and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
         }
         binding.tvScreenTime.layoutParams = params
     }
 
+    /** Put the clock, screen time and apps blocks in the order chosen in settings. */
+    private fun applyBlockOrder() {
+        val blocks = binding.homeBlocks
+        val byName = mapOf(
+            Constants.BLOCK_CLOCK to binding.dateTimeLayout,
+            Constants.BLOCK_SCREEN_TIME to binding.tvScreenTime,
+            Constants.BLOCK_APPS to binding.homeAppsLayout,
+        )
+        val wanted = prefs.homeBlockOrder.map { byName.getValue(it) }
+        val current = List(blocks.childCount) { blocks.getChildAt(it) }
+        if (current == wanted) return
+        blocks.removeAllViews()
+        wanted.forEach { blocks.addView(it) }
+    }
+
     private fun populateHomeScreen(appCountUpdated: Boolean) {
+        applyBlockOrder()
         if (appCountUpdated) hideHomeApps()
         populateDateTime()
 
@@ -782,7 +792,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 prefs.compactHomeApps()
                 viewModel.refreshHome(false)
             },
-            rearrange = { RearrangeDialog(requireActivity(), prefs) { viewModel.refreshHome(false) }.show() },
+            rearrange = { RearrangeDialog.forHomeApps(requireActivity(), prefs) { viewModel.refreshHome(false) } },
             changeApp = { showAppList(flag, true, true) },
         )
         if (usage != null) viewModel.getTodaysAppUsage()

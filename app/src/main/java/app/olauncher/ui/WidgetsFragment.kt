@@ -69,7 +69,13 @@ class WidgetsFragment : BaseFragment() {
             insets
         }
         binding.bar.pageTitle.setText(R.string.widgets_title)
-        binding.bar.backButton.setOnClickListener { findNavController().popBackStack() }
+        // No back button: swipe left (outside edit mode) goes back to home. A slimmer header gives the grid more height.
+        binding.bar.backButton.visibility = View.GONE
+        val d = resources.displayMetrics.density
+        binding.bar.root.setPadding(0, (30 * d).toInt(), 0, (2 * d).toInt())
+        binding.bar.pageTitle.textSize = 12f
+        binding.bar.barAction.layoutParams.height = (40 * d).toInt()
+        binding.root.onSwipeLeft = { findNavController().popBackStack() }
         binding.bar.barAction.setOnClickListener { setEditing(!editing) }
 
         binding.widgetGrid.columns = Constants.WIDGET_GRID_COLUMNS
@@ -158,6 +164,7 @@ class WidgetsFragment : BaseFragment() {
             grid.addTile(entry.id, hostView, entry.x, entry.y, entry.w, entry.h)
         }
         grid.editMode = editing
+        binding.root.swipeEnabled = !editing
         grid.selectById(selectedId)
 
         val empty = entries.isEmpty()

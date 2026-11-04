@@ -23,13 +23,23 @@
         android:layout_height="1dp"
         android:contentDescription="@string/recents_layout_description" /> -->
 
+    <!-- Home blocks: clock, screen time and the apps, stacked top to bottom. The order is a setting
+         (HomeFragment moves the blocks around), so keep the three ids as direct children. -->
+    <LinearLayout
+        android:id="@+id/homeBlocks"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingBottom="16dp"
+        android:paddingHorizontal="74dp"
+        android:paddingTop="40dp"
+        >
+
     <!-- Clock and calendar-->
     <LinearLayout
         android:id="@+id/dateTimeLayout"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="48dp"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:visibility="gone"
@@ -63,9 +73,7 @@
         style="@style/TextSmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:layout_marginHorizontal="74dp"
-        android:layout_marginTop="72dp"
+        android:layout_marginVertical="8dp"
         android:gravity="center"
         android:padding="10dp"
         android:textSize="@dimen/date_size"
@@ -83,8 +91,8 @@
     <LinearLayout
         android:id="@+id/homeAppsLayout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginHorizontal="74dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:paddingVertical="@dimen/home_app_padding_vertical">
@@ -313,6 +321,7 @@
                 tools:text="7 M" />
         </FrameLayout>
 
+    </LinearLayout>
     </LinearLayout>
 
     <TextView

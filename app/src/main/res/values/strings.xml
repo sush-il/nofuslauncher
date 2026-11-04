@@ -347,6 +347,11 @@
     <string name="sheet_rearrange">Rearrange apps</string>
     <string name="rearrange_title">Rearrange</string>
     <string name="rearrange_sub">Drag your home apps into the order you want.</string>
+    <string name="arrange_home_title">Arrange home</string>
+    <string name="arrange_home_sub">Move the clock, screen time and apps up or down.</string>
+    <string name="block_clock">Clock</string>
+    <string name="block_screen_time">Screen time</string>
+    <string name="block_apps">Apps</string>
     <string name="rearrange_done">Done</string>
     <string name="rearrange_empty">No apps on your home screen yet.</string>
     <string name="home_full">Your home screen is full (8 apps)</string>

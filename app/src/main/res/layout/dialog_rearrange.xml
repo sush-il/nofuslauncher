@@ -20,13 +20,13 @@
         android:layout_marginBottom="6dp">
 
         <TextView
+            android:id="@+id/rearrangeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
             android:layout_marginStart="24dp"
             android:fontFamily="?attr/mainFontFamily"
             android:letterSpacing="0.15"
-            android:text="@string/rearrange_title"
             android:textAllCaps="true"
             android:textColor="?attr/textSectionHeader"
             android:textSize="12sp"

@@ -45,6 +45,14 @@
                     app:rowIcon="@drawable/ic_nav_reorder"
                     app:rowSubtitle="@string/rearrange_sub"
                     app:rowTitle="@string/sheet_rearrange" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowArrangeHome"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_home"
+                    app:rowSubtitle="@string/arrange_home_sub"
+                    app:rowTitle="@string/arrange_home_title" />
             </LinearLayout>
 
             <TextView

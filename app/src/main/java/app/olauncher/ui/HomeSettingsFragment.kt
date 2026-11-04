@@ -49,7 +49,10 @@ class HomeSettingsFragment : BaseFragment() {
         populateAll()
         binding.rowHomeApps.setOnClickListener { showHomeAppsNumMenu() }
         binding.rowRearrange.setOnClickListener {
-            RearrangeDialog(requireActivity(), prefs) { viewModel.refreshHome(false) }.show()
+            RearrangeDialog.forHomeApps(requireActivity(), prefs) { viewModel.refreshHome(false) }
+        }
+        binding.rowArrangeHome.setOnClickListener {
+            RearrangeDialog.forHomeBlocks(requireActivity(), prefs) { viewModel.refreshHome(false) }
         }
         binding.rowDateTime.setOnClickListener { showDateTimeMenu() }
         binding.rowAlignment.setOnClickListener { showAlignmentMenu() }

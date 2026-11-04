@@ -55,6 +55,7 @@ class Prefs(context: Context) {
     private val SWIPE_DOWN_NOTIFICATIONS = "SWIPE_DOWN_NOTIFICATIONS"
     private val LONG_PRESS_GESTURE = "LONG_PRESS_GESTURE"
     private val CLOCK_ALIGNMENT = "CLOCK_ALIGNMENT"
+    private val HOME_BLOCK_ORDER = "HOME_BLOCK_ORDER"
     private val STRIP_ON_LEFT = "STRIP_ON_LEFT"
     private val SHOW_GOOGLE_APPS = "SHOW_GOOGLE_APPS"
     private val SHOW_SYSTEM_APPS = "SHOW_SYSTEM_APPS"
@@ -289,6 +290,14 @@ class Prefs(context: Context) {
     var clockAlignment: Int
         get() = prefs.getInt(CLOCK_ALIGNMENT, Gravity.CENTER)
         set(value) = prefs.edit { putInt(CLOCK_ALIGNMENT, value) }
+
+    /** Top-to-bottom order of the home blocks (see [Constants.HOME_BLOCKS]). Always contains every block once. */
+    var homeBlockOrder: List<String>
+        get() {
+            val saved = prefs.getString(HOME_BLOCK_ORDER, "")!!.split(",").filter { it in Constants.HOME_BLOCKS }.distinct()
+            return saved + Constants.HOME_BLOCKS.filter { it !in saved }
+        }
+        set(value) = prefs.edit { putString(HOME_BLOCK_ORDER, value.joinToString(",")) }
 
     /** Swipe left on home opens a page of widgets (and pauses the swipe left app). */
     var widgetPageEnabled: Boolean

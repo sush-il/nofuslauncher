@@ -193,6 +193,7 @@ class WidgetPickerSheet(
      * Newer widgets ship a preview layout instead of a picture. Inflate it from the widget's own app, lay it
      * out at the widget's minimum size and scale it down to fit the card. Null if the widget has none or it fails.
      */
+    @android.annotation.SuppressLint("ResourceType") // previewLayout is a layout id, lint just cannot tell
     private fun inflatePreviewLayout(info: AppWidgetProviderInfo): View? {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S || info.previewLayout == 0) return null
         return try {

@@ -1,18 +1,13 @@
 package app.olauncher.ui
 
-import android.content.Context
-import android.content.pm.LauncherApps
 import android.os.UserHandle
-import android.text.Editable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import android.widget.Filter
 import android.widget.Filterable
 import androidx.core.view.isVisible
@@ -28,9 +23,6 @@ import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.formatAppTime
 import app.olauncher.helper.themeColor
-import app.olauncher.helper.hideKeyboard
-import app.olauncher.helper.isSystemApp
-import app.olauncher.helper.showKeyboard
 
 class AppDrawerAdapter(
     private var flag: Int,

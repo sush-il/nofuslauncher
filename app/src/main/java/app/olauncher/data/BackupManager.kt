@@ -168,7 +168,7 @@ object BackupManager {
 
         if (data.has("textSizeScale")) run { prefs.textSizeScale = data.getDouble("textSizeScale").toFloat().coerceIn(0.5f, 2f) }
         if (data.has("homeBlockOrder")) run { prefs.homeBlockOrder = data.getString("homeBlockOrder").split(",") }
-        if (data.has("homeStackAlignment")) run { prefs.homeStackAlignment = data.getInt("homeStackAlignment").coerceIn(0, 3) }
+        if (data.has("homeStackAlignment")) run { prefs.homeStackAlignment = data.getInt("homeStackAlignment").coerceIn(0, 4) }
         if (data.has("homeBlockGap")) run { prefs.homeBlockGap = data.getInt("homeBlockGap").coerceIn(0, 200) }
         if (data.has("boldFont")) run { prefs.boldFont = data.getBoolean("boldFont") }
         if (data.has("dotMatrixClock")) run { prefs.dotMatrixClock = data.getBoolean("dotMatrixClock") }

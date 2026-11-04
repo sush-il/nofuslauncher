@@ -6,11 +6,9 @@ import android.os.Bundle
 import android.os.Process
 import android.text.Spannable
 import android.view.Gravity
-import android.view.Menu
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AnimationUtils
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
@@ -36,13 +34,11 @@ import app.olauncher.helper.openScreenTimeApp
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isEinkDisplay
-import app.olauncher.helper.isSystemAnimationsDisabled
 import app.olauncher.helper.isSystemApp
 import app.olauncher.helper.openAppInfo
 import app.olauncher.helper.openSearch
 import app.olauncher.helper.openUrl
 import app.olauncher.helper.showKeyboard
-import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showToast
 import app.olauncher.helper.uninstall
 
@@ -196,7 +192,7 @@ class AppDrawerFragment : BaseFragment() {
                 val scrollRange = super.scrollVerticallyBy(dx, recycler, state)
                 val overScroll = dx - scrollRange
                 if (overScroll < -10 && binding.recyclerView.scrollState == RecyclerView.SCROLL_STATE_DRAGGING)
-                    checkMessageAndExit()
+                    closeDrawer()
                 return scrollRange
             }
         }
@@ -561,12 +557,6 @@ class AppDrawerFragment : BaseFragment() {
                 }
             }
         }
-    }
-
-    private fun checkMessageAndExit() {
-        if (!closeDrawer()) return
-        if (flag == Constants.FLAG_LAUNCH_APP)
-            viewModel.checkForMessages.call()
     }
 
     // Pops only the drawer. A plain popBackStack() from a late overscroll frame could pop the

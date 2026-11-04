@@ -31,9 +31,6 @@ data class SimpleUsageStat(
          * This function is kept for direct compatibility with the original Java static method.
          */
         @JvmStatic
-        fun asSimpleStats(usageStats: List<UsageStats>): List<SimpleUsageStat> {
-            return usageStats.map { SimpleUsageStat(it) }
-        }
 
         /**
          * Calculates the epoch day from a timestamp in milliseconds, compatible with API 24+.

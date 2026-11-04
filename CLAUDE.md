@@ -96,7 +96,7 @@ ItemDecoration, no extra list rows).
 - Long-press an app in the drawer: sheet with add to home / remove from home, hide, folder, screen time, app info, uninstall, rename (pencil).
   Long-press a home app: remove from home, change app, folder, rearrange, screen time, app info, uninstall, rename.
 - Tapping this app in the drawer opens its settings.
-- Removed from Olauncher on purpose: rate/share/pro/welcome pop ups, daily wallpaper UI, double-tap-to-lock UI, language picker, about links.
+- Removed from Olauncher on purpose (UI and code): rate/share/pro/welcome pop ups, daily wallpaper, double-tap-to-lock (and its accessibility service / device admin), language picker, about links. The app needs no INTERNET permission.
 
 ## Features (keep this list current: `[x]` done, `[ ]` not done)
 
@@ -122,7 +122,7 @@ ItemDecoration, no extra list rows).
 2. Not yet verified on a device: first-run default home apps (needs a fresh install), the drawer in light mode, landscape, importing the reference launcher's backup file, the swipe-up animation feel.
 3. Widgets from other apps cannot match our design; monochrome is the only styling. Consider an invert mode for dark backgrounds.
 4. Change the package id before release; replace the launcher icon and name strings in other languages (only English strings were added).
-5. Old Olauncher code still present but unused: `WallpaperWorker`/daily wallpaper, screen-time-app picker bits, many unused strings. Clean up when convenient.
+5. Unused Olauncher leftovers were removed (daily wallpaper, double-tap-to-lock service and device admin, promo/rate/share code, network permission). They are in git history if ever needed.
 
 ## Maintaining this file
 

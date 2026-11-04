@@ -75,8 +75,6 @@ class WidgetGridView @JvmOverloads constructor(
         return tile
     }
 
-    fun tileCount() = tiles.size
-
     fun selectedId(): Int? = selected?.id
 
     fun selectById(id: Int?) {

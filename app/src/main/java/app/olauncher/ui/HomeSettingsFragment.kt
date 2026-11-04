@@ -4,25 +4,18 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
-import app.olauncher.databinding.DialogTextSizeBinding
 import app.olauncher.databinding.FragmentSettingsHomeBinding
-import app.olauncher.helper.OlDialog
 import app.olauncher.helper.appUsagePermissionGranted
-import app.olauncher.helper.createDialog
 import app.olauncher.helper.hideStatusBar
-import app.olauncher.helper.isTablet
 import app.olauncher.helper.showStatusBar
-import app.olauncher.helper.showToast
 
 /** Home screen options: how many apps, clock/date, alignment, status bar, text. */
 class HomeSettingsFragment : BaseFragment() {
@@ -64,7 +57,6 @@ class HomeSettingsFragment : BaseFragment() {
             val names = positionOptions.map { getString(it.first) }
             ChoiceSheet(requireActivity(), getString(R.string.stack_position_title), names, checked = setOf(positionIndex())) { index ->
                 prefs.homeStackAlignment = positionOptions[index].second
-                prefs.homeBottomAlignment = positionOptions[index].third
                 populateStack()
                 viewModel.updateHomeAlignment(prefs.homeAlignment) // home redraws with the new position
             }.show()
@@ -148,18 +140,16 @@ class HomeSettingsFragment : BaseFragment() {
         R.string.gap_none, R.string.gap_tight, R.string.gap_small, R.string.gap_medium, R.string.gap_large, R.string.gap_xlarge,
     ).map { getString(it) }
 
-    /** The vertical position choices: label, stack alignment, and whether the apps hug the bottom (spread only). */
+    /** The vertical position choices in the order they are listed: label and stack alignment value. */
     private val positionOptions = listOf(
-        Triple(R.string.stack_spread, Constants.STACK_SPREAD, false),
-        Triple(R.string.stack_spread_bottom, Constants.STACK_SPREAD, true),
-        Triple(R.string.stack_top, Constants.STACK_TOP, false),
-        Triple(R.string.stack_center, Constants.STACK_CENTER, false),
-        Triple(R.string.stack_bottom, Constants.STACK_BOTTOM, false),
+        R.string.stack_spread to Constants.STACK_SPREAD,
+        R.string.stack_spread_bottom to Constants.STACK_SPREAD_BOTTOM,
+        R.string.stack_top to Constants.STACK_TOP,
+        R.string.stack_center to Constants.STACK_CENTER,
+        R.string.stack_bottom to Constants.STACK_BOTTOM,
     )
 
-    private fun positionIndex() = positionOptions.indexOfFirst {
-        it.second == prefs.homeStackAlignment && (it.second != Constants.STACK_SPREAD || it.third == prefs.homeBottomAlignment)
-    }.coerceAtLeast(0)
+    private fun positionIndex() = positionOptions.indexOfFirst { it.second == prefs.homeStackAlignment }.coerceAtLeast(0)
 
     private fun populateStack() {
         binding.rowStackPosition.setSubtitle(getString(positionOptions[positionIndex()].first))

@@ -135,27 +135,14 @@ class WidgetsFragment : BaseFragment() {
         grid.clearTiles()
 
         // Forget widgets whose app was removed
-        migrateGrid()
         val all = prefs.widgets
         val alive = all.filter { manager.getAppWidgetInfo(it.id) != null }
-        all.filter { it !in alive }.forEach { host.deleteAppWidgetId(it.id) }
-
-        // Widgets from before the grid existed have no spot yet: put them in the first free one
-        val placed = alive.filter { it.x >= 0 }
-        val unplaced = alive.filter { it.x < 0 }
-        val entries = placed.toMutableList()
-        val occupied = WidgetGridView(requireContext()).also { it.columns = grid.columns }
-        placed.forEach { occupied.addTile(it.id, View(requireContext()), it.x, it.y, it.w, it.h) }
-        unplaced.forEach {
-            val w = it.w.coerceIn(1, grid.columns)
-            val (x, y) = occupied.findFreeSpot(w, it.h)
-            val entry = it.copy(x = x, y = y, w = w)
-            occupied.addTile(entry.id, View(requireContext()), x, y, w, it.h)
-            entries += entry
+        if (alive.size != all.size) {
+            all.filter { it !in alive }.forEach { host.deleteAppWidgetId(it.id) }
+            prefs.widgets = alive
         }
-        if (entries != all) prefs.widgets = entries.sortedBy { e -> alive.indexOfFirst { it.id == e.id } }
 
-        entries.forEach { entry ->
+        alive.forEach { entry ->
             val info = manager.getAppWidgetInfo(entry.id)
             // Application context on purpose: an Activity context makes AppCompat swap ImageView for
             // AppCompatImageView inside the widget, and RemoteViews cannot drive that ("Couldn't add widget")
@@ -167,27 +154,12 @@ class WidgetsFragment : BaseFragment() {
         binding.root.swipeEnabled = !editing
         grid.selectById(selectedId)
 
-        val empty = entries.isEmpty()
+        val empty = alive.isEmpty()
         binding.widgetAddRow.visibility = if (empty && !editing) View.VISIBLE else View.GONE
         binding.bar.barAction.visibility = if (empty && !editing) View.GONE else View.VISIBLE
         binding.bar.barAction.setText(if (editing) R.string.widgets_done else R.string.widgets_edit)
         binding.editBar.visibility = if (editing) View.VISIBLE else View.GONE
         updateEditBar()
-    }
-
-    /** Saved positions are in cells. When the grid gets more columns, scale them (neighbours stay apart). */
-    private fun migrateGrid() {
-        val old = prefs.widgetGridColumns
-        val now = Constants.WIDGET_GRID_COLUMNS
-        if (old == now) return
-        prefs.widgets = prefs.widgets.map {
-            if (it.x < 0) it else {
-                val x = it.x * now / old
-                val y = it.y * now / old
-                it.copy(x = x, y = y, w = ((it.x + it.w) * now / old - x).coerceAtLeast(1), h = ((it.y + it.h) * now / old - y).coerceAtLeast(1))
-            }
-        }
-        prefs.widgetGridColumns = now
     }
 
     private fun updateEditBar() {

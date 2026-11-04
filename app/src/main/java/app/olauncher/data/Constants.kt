@@ -10,23 +10,7 @@ object Constants {
     }
 
     object Dialog {
-        const val ABOUT = "ABOUT"
-        const val WALLPAPER = "WALLPAPER"
-        const val REVIEW = "REVIEW"
-        const val RATE = "RATE"
-        const val SHARE = "SHARE"
-        const val HIDDEN = "HIDDEN"
-        const val KEYBOARD = "KEYBOARD"
         const val DIGITAL_WELLBEING = "DIGITAL_WELLBEING"
-        const val PRO_MESSAGE = "PRO_MESSAGE"
-    }
-
-    object UserState {
-        const val START = "START"
-        const val WALLPAPER = "WALLPAPER"
-        const val REVIEW = "REVIEW"
-        const val RATE = "RATE"
-        const val SHARE = "SHARE"
     }
 
     object DateTime {
@@ -43,24 +27,12 @@ object Constants {
         }
     }
 
-    object CharacterIndicator {
-        const val SHOW = 102
-        const val HIDE = 101
-    }
-
     val CLOCK_APP_PACKAGES = arrayOf(
         "com.google.android.deskclock", //Google Clock
         "com.sec.android.app.clockpackage", //Samsung Clock
         "com.oneplus.deskclock", //OnePlus Clock
         "com.miui.clock", //Xiaomi Clock
     )
-
-    const val WALL_TYPE_LIGHT = "light"
-    const val WALL_TYPE_DARK = "dark"
-
-//    const val THEME_MODE_DARK = 0
-//    const val THEME_MODE_LIGHT = 1
-//    const val THEME_MODE_SYSTEM = 2
 
     const val FLAG_LAUNCH_APP = 100
     const val FLAG_HIDDEN_APPS = 101
@@ -79,8 +51,6 @@ object Constants {
     const val FLAG_SET_CLOCK_APP = 13
     const val FLAG_SET_CALENDAR_APP = 14
     const val FLAG_SET_SCREEN_TIME_APP = 15
-
-    const val REQUEST_CODE_ENABLE_ADMIN = 666
     const val REQUEST_CODE_LAUNCHER_SELECTOR = 678
     const val REQUEST_CODE_WIDGET_CONFIGURE = 679
     const val WIDGET_HOST_ID = 1024
@@ -92,39 +62,25 @@ object Constants {
     const val BLOCK_APPS = "apps"
     val HOME_BLOCKS = listOf(BLOCK_CLOCK, BLOCK_SCREEN_TIME, BLOCK_APPS)
 
-    /** Where the home blocks sit vertically: spread = the apps fill the space under the clock (the original look). */
+    /**
+     * Where the home blocks sit vertically. Spread = the clock stays on top and the apps fill the space under it
+     * (centred, or at the bottom for SPREAD_BOTTOM); the others stack all blocks together.
+     */
     const val STACK_SPREAD = 0
     const val STACK_TOP = 1
     const val STACK_CENTER = 2
     const val STACK_BOTTOM = 3
+    const val STACK_SPREAD_BOTTOM = 4
 
     /** Choices for the gap between home blocks, in dp. */
     val BLOCK_GAPS_DP = listOf(0, 8, 16, 32, 56, 88)
 
-    const val HINT_RATE_US = 15
-
     const val LONG_PRESS_DELAY_MS = 150L
-    const val ONE_DAY_IN_MILLIS = 86400000L
     const val ONE_HOUR_IN_MILLIS = 3600000L
     const val ONE_MINUTE_IN_MILLIS = 60000L
 
     const val MIN_ANIM_REFRESH_RATE = 30f
-
-    const val URL_ABOUT_OLAUNCHER = "https://tanujnotes.substack.com/p/olauncher-minimal-af-launcher?utm_source=olauncher"
-    const val URL_OLAUNCHER_PRIVACY = "https://tanujnotes.notion.site/Olauncher-Privacy-Policy-dd6ac5101ddd4b3da9d27057889d44ab"
-    const val URL_DOUBLE_TAP = "https://tanujnotes.notion.site/Double-tap-to-lock-Olauncher-0f7fb103ec1f47d7a90cdfdcd7fb86ef"
-    const val URL_OLAUNCHER_GITHUB = "https://www.github.com/tanujnotes/Olauncher"
-    const val URL_OLAUNCHER_PLAY_STORE = "https://play.google.com/store/apps/details?id=app.olauncher"
-    const val URL_OLAUNCHER_PRO = "https://play.google.com/store/apps/details?id=app.prolauncher"
-    const val URL_PLAY_STORE_DEV = "https://play.google.com/store/apps/dev?id=7198807840081074933"
-    const val URL_TWITTER_TANUJ = "https://x.com/tanujnotes"
-    const val URL_WALLPAPERS = "https://gist.githubusercontent.com/tanujnotes/85e2d0343ace71e76615ac346fbff82b/raw"
-    const val URL_NTS = "https://play.google.com/store/apps/details?id=com.makenotetoself"
-    const val URL_PENTASTIC = "https://play.google.com/store/apps/details?id=app.pentastic"
-    const val URL_DEFAULT_DARK_WALLPAPER = "https://images.unsplash.com/photo-1512551980832-13df02babc9e"
-    const val URL_DEFAULT_LIGHT_WALLPAPER = "https://images.unsplash.com/photo-1515549832467-8783363e19b6"
     const val URL_DUCK_SEARCH = "https://duck.co/?q="
-    const val URL_DIGITAL_WELLBEING_LEARN_MORE = "https://tanujnotes.substack.com/p/digital-wellbeing-app-on-android?utm_source=olauncher"
 
     const val DIGITAL_WELLBEING_PACKAGE_NAME = "com.google.android.apps.wellbeing"
     const val DIGITAL_WELLBEING_ACTIVITY = "com.google.android.apps.wellbeing.settings.TopLevelSettingsActivity"

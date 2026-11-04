@@ -202,6 +202,9 @@
 
     <!-- Home settings -->
     <string name="section_layout">Layout</string>
+    <string name="section_home_apps">Home apps</string>
+    <string name="section_clock_time">Clock &amp; screen time</string>
+    <string name="section_display">Display</string>
     <string name="section_widgets_visuals">Widgets &amp; Visuals</string>
     <string name="section_typography">Typography</string>
     <string name="home_apps_title">Home Apps</string>

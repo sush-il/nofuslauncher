@@ -72,6 +72,11 @@ ItemDecoration, no extra list rows).
   Our own settings use their own keys in the same map. Unknown keys are ignored on import. If you add a setting, add it to export and import.
 - Defaults on first run: `HomeDefaults` fills home with Phone, Messages, browser, camera.
 
+### Settings pages
+- Long settings pages use **collapsible groups**: a `SettingsCollapseHeader` card (tap to open/close) followed by a `SettingsGroup` of `SettingsRow`s, wired with
+  `SettingsSections.bind(header, group, prefs, key)`. Open/closed is remembered (`Prefs.isSectionOpen`), closed by default. Home settings has four: Home apps, Clock & screen time, Layout, Display.
+  The Drawer settings page is still a flat list and can use the same helper.
+
 ### Theming (important, easy to break)
 - Colours are **theme attributes** (`?attr/surfaceBase`, `surfaceCard`, `textOnSurface`, `textOnSurfaceMuted`, ...) defined in both `values/styles.xml` (light) and
   `values-night/styles.xml` (dark). `values-night` must contain only `AppTheme`; everything else lives in `values/`. Custom views read them with `Context.themeColor(R.attr.x)`.

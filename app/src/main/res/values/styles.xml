@@ -202,18 +202,6 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <!-- A section header you can tap to open or close its rows (see SettingsSections) -->
-    <style name="SettingsCollapseHeader" parent="SettingsSectionHeader">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_marginStart">0dp</item>
-        <item name="android:layout_marginTop">10dp</item>
-        <item name="android:layout_marginBottom">0dp</item>
-        <item name="android:background">@drawable/bg_settings_card</item>
-        <item name="android:paddingHorizontal">22dp</item>
-        <item name="android:paddingVertical">20dp</item>
-        <item name="android:textSize">13sp</item>
-    </style>
-
     <style name="FolderButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">56dp</item>

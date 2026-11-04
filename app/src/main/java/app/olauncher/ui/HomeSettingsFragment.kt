@@ -39,12 +39,6 @@ class HomeSettingsFragment : BaseFragment() {
         binding.bar.pageTitle.setText(R.string.settings_home_title)
         binding.bar.backButton.setOnClickListener { findNavController().popBackStack() }
 
-        // Four collapsible groups instead of one long list
-        SettingsSections.bind(binding.headerApps, binding.groupApps, prefs, "home_apps")
-        SettingsSections.bind(binding.headerClock, binding.groupClock, prefs, "home_clock")
-        SettingsSections.bind(binding.headerLayout, binding.groupLayout, prefs, "home_layout")
-        SettingsSections.bind(binding.headerDisplay, binding.groupDisplay, prefs, "home_display")
-
         populateAll()
         binding.rowHomeApps.setOnClickListener { showHomeAppsNumMenu() }
         binding.rowRearrange.setOnClickListener {

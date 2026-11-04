@@ -85,32 +85,23 @@
     <string name="clock_date_date_only">Date only</string>
     <string name="clock_date_off">Hidden</string>
     <string name="alignment_title">Apps alignment</string>
-    <string name="status_bar_sub">Show the system status bar.</string>
     <string name="bold_font_sub">Use heavier text everywhere.</string>
     <string name="dot_matrix_title">Dot-Matrix Clock</string>
-    <string name="dot_matrix_sub">Dotted clock and uppercase date.</string>
     <string name="dots_title">Bullet Dots</string>
-    <string name="dots_sub">Show a dot before each home app.</string>
     <string name="app_usage_title">App Time</string>
-    <string name="app_usage_sub">Show today\'s time next to apps on home and in the drawer.</string>
 
     <!-- Gestures and drawer settings -->
     <string name="section_swipes">Swipes</string>
     <string name="section_search">Search</string>
     <string name="section_privacy">Security &amp; Privacy</string>
     <string name="swipe_left_title">Swipe Left</string>
-    <string name="swipe_left_sub">Open an app with a left swipe.</string>
     <string name="swipe_right_title">Swipe Right</string>
-    <string name="swipe_right_sub">Open an app with a right swipe.</string>
     <string name="turn_on_swipe_first">Turn the swipe on first</string>
-    <string name="keyboard_sub">Open the keyboard when the drawer opens.</string>
     <string name="hidden_apps_title">Hidden Apps</string>
-    <string name="hidden_apps_sub">Hide apps entirely from the app drawer.</string>
     <string name="drawer_align_title">App List Alignment</string>
     <string name="search_apps_hint">Search apps…</string>
     <!-- Folders -->
     <string name="folders_title">App Folders</string>
-    <string name="folders_sub">Create folders and manage categorization</string>
     <string name="folder_add">Add Folder</string>
     <string name="folder_add_sub">Group apps under a name.</string>
     <string name="folder_edit">Edit Folder</string>
@@ -132,9 +123,7 @@
     <string name="section_main_source">Main Source</string>
     <string name="section_immersion">Immersion</string>
     <string name="system_wallpaper_title">System Wallpaper</string>
-    <string name="system_wallpaper_sub">Use solid theme colors when disabled</string>
     <string name="immersive_title">Immersive Color</string>
-    <string name="immersive_sub">Seamless recents transition.</string>
     <string name="quick_settings_title">Quick Settings</string>
     <string name="quick_home">Home</string>
     <string name="quick_drawer">Drawer</string>
@@ -155,7 +144,6 @@
     <string name="screen_time_unavailable">No screen time app found</string>
     <!-- Typography -->
     <string name="typography_title">Typography</string>
-    <string name="typography_sub">Choose your global app font</string>
     <string name="font_space_grotesk">Space Grotesk</string>
     <string name="font_system">System Sans</string>
     <string name="font_serif">Serif</string>
@@ -163,22 +151,17 @@
     <string name="font_light">Light Sans</string>
     <string name="font_selected">Selected</string>
     <string name="strip_title">A-Z Strip</string>
-    <string name="strip_sub">Jump to a letter from the edge of the drawer.</string>
     <string name="strip_side_title">Strip Position</string>
     <string name="side_left">Left</string>
     <string name="side_right">Right</string>
     <string name="google_apps_title">Google Apps</string>
-    <string name="google_apps_sub">Show Google apps in the drawer.</string>
     <string name="system_apps_title">System Apps</string>
     <string name="folder_apps_title">Folder Apps in List</string>
-    <string name="folder_apps_sub">Also list apps that are inside a folder.</string>
-    <string name="system_apps_sub">Show built-in apps in the drawer.</string>
     <string name="transition_title">Transition Style</string>
     <string name="transition_instant">Instant</string>
     <string name="transition_fade">Fade</string>
     <string name="transition_slide">Swipe up</string>
     <string name="total_screen_time_title">Screen Time Widget</string>
-    <string name="total_screen_time_sub">Show today\'s total on the home screen.</string>
     <!-- Transparency and backup -->
     <string name="tp_tracking_title">No tracking</string>
     <string name="tp_tracking_sub">No analytics, no ads and no accounts.</string>
@@ -204,13 +187,10 @@
     <string name="section_size_weight">Size &amp; Weight</string>
     <string name="section_home_gestures">Home</string>
     <string name="swipe_down_title">Swipe Down</string>
-    <string name="swipe_down_sub">Open the notification shade.</string>
     <string name="long_press_title">Long Press</string>
-    <string name="long_press_sub">Open quick settings from home.</string>
     <string name="clock_alignment_title">Clock Alignment</string>
     <string name="section_drawer">App Drawer</string>
     <string name="transparent_drawer_title">Transparent Drawer</string>
-    <string name="transparent_drawer_sub">Let the wallpaper show behind the app list.</string>
     <string name="sheet_remove_from_home">Remove from home</string>
     <string name="sheet_change_app">Change app</string>
     <string name="home_empty_hint">Swipe up to see all your apps.\nLong press one to add it to home.</string>
@@ -218,9 +198,7 @@
     <string name="removed_from_home">Removed from home</string>
     <string name="sheet_rearrange">Rearrange apps</string>
     <string name="rearrange_title">Rearrange</string>
-    <string name="rearrange_sub">Drag your home apps into the order you want.</string>
     <string name="arrange_home_title">Arrange home</string>
-    <string name="arrange_home_sub">Move the clock, screen time and apps up or down.</string>
     <string name="stack_position_title">Vertical position</string>
     <string name="stack_position_sub">Where the clock and apps sit on the screen.</string>
     <string name="stack_spread">Spread, apps centred</string>
@@ -253,7 +231,6 @@
     <string name="widgets_done">Done</string>
     <string name="widget_remove">Remove</string>
     <string name="widget_page_title">Widget Page</string>
-    <string name="widget_page_sub">Swipe right on home for a page of widgets.</string>
     <string name="widget_paused">Paused: swipe right opens the widget page</string>
     <string name="section_widgets">Widgets</string>
     <string name="tp_widgets_title">Widgets (optional)</string>

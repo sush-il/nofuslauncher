@@ -33,7 +33,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_nav_folder"
-                    app:rowSubtitle="@string/folders_sub"
                     app:rowTitle="@string/folders_title" />
             </LinearLayout>
 
@@ -49,7 +48,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_text"
-                    app:rowSubtitle="@string/keyboard_sub"
                     app:rowTitle="@string/auto_show_keyboard" />
             </LinearLayout>
 
@@ -65,7 +63,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_nav_transparency"
-                    app:rowSubtitle="@string/hidden_apps_sub"
                     app:rowTitle="@string/hidden_apps_title" />
             </LinearLayout>
 
@@ -89,7 +86,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_apps"
-                    app:rowSubtitle="@string/strip_sub"
                     app:rowTitle="@string/strip_title" />
 
                 <app.olauncher.ui.SettingsRow
@@ -105,7 +101,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_apps"
-                    app:rowSubtitle="@string/google_apps_sub"
                     app:rowTitle="@string/google_apps_title" />
 
                 <app.olauncher.ui.SettingsRow
@@ -114,7 +109,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_folder"
-                    app:rowSubtitle="@string/folder_apps_sub"
                     app:rowTitle="@string/folder_apps_title" />
 
                 <app.olauncher.ui.SettingsRow
@@ -123,7 +117,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_apps"
-                    app:rowSubtitle="@string/system_apps_sub"
                     app:rowTitle="@string/system_apps_title" />
 
                 <app.olauncher.ui.SettingsRow

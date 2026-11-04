@@ -25,14 +25,10 @@
             android:paddingBottom="48dp">
 
             <TextView
-                android:id="@+id/headerApps"
-                style="@style/SettingsCollapseHeader"
+                style="@style/SettingsSectionHeader"
                 android:text="@string/section_home_apps" />
 
-            <LinearLayout
-                android:id="@+id/groupApps"
-                style="@style/SettingsGroup"
-                android:layout_marginTop="8dp">
+            <LinearLayout style="@style/SettingsGroup">
 
                 <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowHomeApps"
@@ -46,7 +42,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_nav_reorder"
-                    app:rowSubtitle="@string/rearrange_sub"
                     app:rowTitle="@string/sheet_rearrange" />
 
                 <app.olauncher.ui.SettingsRow
@@ -55,7 +50,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_align"
-                    app:rowSubtitle="@string/dots_sub"
                     app:rowTitle="@string/dots_title" />
 
                 <app.olauncher.ui.SettingsRow
@@ -64,19 +58,14 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_clock"
-                    app:rowSubtitle="@string/app_usage_sub"
                     app:rowTitle="@string/app_usage_title" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/headerClock"
-                style="@style/SettingsCollapseHeader"
+                style="@style/SettingsSectionHeader"
                 android:text="@string/section_clock_time" />
 
-            <LinearLayout
-                android:id="@+id/groupClock"
-                style="@style/SettingsGroup"
-                android:layout_marginTop="8dp">
+            <LinearLayout style="@style/SettingsGroup">
 
                 <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowDateTime"
@@ -91,7 +80,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_clock"
-                    app:rowSubtitle="@string/dot_matrix_sub"
                     app:rowTitle="@string/dot_matrix_title" />
 
                 <app.olauncher.ui.SettingsRow
@@ -100,26 +88,20 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_clock"
-                    app:rowSubtitle="@string/total_screen_time_sub"
                     app:rowTitle="@string/total_screen_time_title" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/headerLayout"
-                style="@style/SettingsCollapseHeader"
+                style="@style/SettingsSectionHeader"
                 android:text="@string/section_layout" />
 
-            <LinearLayout
-                android:id="@+id/groupLayout"
-                style="@style/SettingsGroup"
-                android:layout_marginTop="8dp">
+            <LinearLayout style="@style/SettingsGroup">
 
                 <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowArrangeHome"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_nav_home"
-                    app:rowSubtitle="@string/arrange_home_sub"
                     app:rowTitle="@string/arrange_home_title" />
 
                 <app.olauncher.ui.SettingsRow
@@ -154,14 +136,10 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/headerDisplay"
-                style="@style/SettingsCollapseHeader"
+                style="@style/SettingsSectionHeader"
                 android:text="@string/section_display" />
 
-            <LinearLayout
-                android:id="@+id/groupDisplay"
-                style="@style/SettingsGroup"
-                android:layout_marginTop="8dp">
+            <LinearLayout style="@style/SettingsGroup">
 
                 <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowStatusBar"
@@ -169,7 +147,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_transparency"
-                    app:rowSubtitle="@string/status_bar_sub"
                     app:rowTitle="@string/notification_bar" />
 
                 <app.olauncher.ui.SettingsRow
@@ -177,7 +154,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_nav_text"
-                    app:rowSubtitle="@string/typography_sub"
                     app:rowTitle="@string/typography_title" />
             </LinearLayout>
         </LinearLayout>

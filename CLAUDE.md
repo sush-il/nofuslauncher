@@ -73,15 +73,14 @@ ItemDecoration, no extra list rows).
 - Defaults on first run: `HomeDefaults` fills home with Phone, Messages, browser, camera.
 
 ### Settings pages
-- Long settings pages use **collapsible groups**: a `SettingsCollapseHeader` card (tap to open/close) followed by a `SettingsGroup` of `SettingsRow`s, wired with
-  `SettingsSections.bind(header, group, prefs, key)`. Open/closed is remembered (`Prefs.isSectionOpen`), closed by default. Home settings has four: Home apps, Clock & screen time, Layout (arrange, vertical position, spacing, apps and clock alignment), Display.
-  The Drawer settings page is still a flat list and can use the same helper.
+- Keep them **flat and minimal**: a plain `SettingsSectionHeader` followed by a `SettingsGroup` of `SettingsRow`s. No collapsible groups (tried, users found them harder).
+  Rows have a title only; a second line is used just for the current value (e.g. "Left", "Medium"), never for a description.
 
 ### Theming (important, easy to break)
 - Colours are **theme attributes** (`?attr/surfaceBase`, `surfaceCard`, `textOnSurface`, `textOnSurfaceMuted`, ...) defined in both `values/styles.xml` (light) and
   `values-night/styles.xml` (dark). `values-night` must contain only `AppTheme`; everything else lives in `values/`. Custom views read them with `Context.themeColor(R.attr.x)`.
 - Theme choices (`ThemeChoice`): auto, black, dark grey, white. `Prefs.nightMode()` turns "follow system" into a plain light/dark (letting AppCompat do it gave dark text on dark).
-- `MainActivity` handles `uiMode` itself, so AppCompat does **not** rebuild it on a mode change. `applyThemeChoice()` therefore always calls `recreate()` once.
+- `MainActivity` handles `uiMode` itself, so AppCompat does **not** rebuild it on a mode change. `applyThemeChoice()` therefore always calls `recreate()` once, and `onConfigurationChanged` calls `recreate()` when the effective light/dark mode differs from the one the activity was built with (system flips while theme is Auto); without it the window stays black while text turns dark.
   `MainActivity.onStop` skips "go back to home" while `isChangingConfigurations`, so theme/font/text-size changes keep you on the same screen.
 - `ThemeTransition` plays the circular reveal after the rebuild (old screenshot on top, circle grows from the tapped point).
 - Background: solid colour by default (`applyWindowBackground`), or the phone wallpaper if "System Wallpaper" is on.
@@ -120,7 +119,7 @@ ItemDecoration, no extra list rows).
 ## Next steps / known gaps
 
 1. Verify on the phone: adding a widget end to end (bind permission prompt, finishing a setup screen), monochrome look, remove. Checked: render, move/resize persist, setup screen opens, cancel is clean.
-2. Not yet verified on a device: first-run default home apps (needs a fresh install), the drawer in light mode, landscape, importing the reference launcher's backup file, the swipe-up animation feel.
+2. Not yet verified on a device: first-run default home apps (needs a fresh install), the drawer in light mode, landscape, importing the reference launcher's backup file.
 3. Widgets from other apps cannot match our design; monochrome is the only styling. Consider an invert mode for dark backgrounds.
 4. Change the package id before release; replace the launcher icon.
 5. Unused Olauncher leftovers were removed (daily wallpaper, double-tap-to-lock service and device admin, promo/rate/share code, network permission). They are in git history if ever needed.

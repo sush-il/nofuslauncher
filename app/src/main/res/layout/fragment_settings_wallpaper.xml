@@ -37,7 +37,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_wallpaper"
-                    app:rowSubtitle="@string/system_wallpaper_sub"
                     app:rowTitle="@string/system_wallpaper_title" />
             </LinearLayout>
 
@@ -53,7 +52,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_nav_theme"
-                    app:rowSubtitle="@string/immersive_sub"
                     app:rowTitle="@string/immersive_title" />
             </LinearLayout>
 
@@ -69,7 +67,6 @@
                     android:layout_height="wrap_content"
                     app:rowHasSwitch="true"
                     app:rowIcon="@drawable/ic_nav_apps"
-                    app:rowSubtitle="@string/transparent_drawer_sub"
                     app:rowTitle="@string/transparent_drawer_title" />
             </LinearLayout>
         </LinearLayout>

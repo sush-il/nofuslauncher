@@ -240,9 +240,6 @@ class Prefs(context: Context) {
         get() = prefs.getInt(CLOCK_ALIGNMENT, Gravity.CENTER)
         set(value) = prefs.edit { putInt(CLOCK_ALIGNMENT, value) }
 
-    /** Whether a collapsible settings section (see SettingsSections) is open. Closed by default. */
-    fun isSectionOpen(key: String) = prefs.getBoolean("SECTION_OPEN_$key", false)
-    fun setSectionOpen(key: String, open: Boolean) = prefs.edit { putBoolean("SECTION_OPEN_$key", open) }
 
     /** Vertical position of the home blocks: one of the Constants.STACK_* values. */
     var homeStackAlignment: Int

@@ -68,9 +68,15 @@ fun applyThemeChoice(
     activity.recreate()
 }
 
+/**
+ * Is the system wallpaper actually shown? Only with a dark theme: light text-on-dark rules mean a light theme's dark text
+ * would be unreadable on a dark picture. The saved setting is kept, so the wallpaper returns with a dark theme.
+ */
+fun Prefs.wallpaperActive(): Boolean = systemWallpaper && nightMode() == AppCompatDelegate.MODE_NIGHT_YES
+
 /** Wallpaper on: let the system wallpaper show through. Off: paint the window a solid color. */
 fun Activity.applyWindowBackground(prefs: Prefs) {
-    if (prefs.systemWallpaper) {
+    if (prefs.wallpaperActive()) {
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
     } else {

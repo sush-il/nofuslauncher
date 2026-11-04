@@ -122,6 +122,7 @@
     <!-- Wallpaper and quick settings -->
     <string name="section_main_source">Main Source</string>
     <string name="section_immersion">Immersion</string>
+    <string name="wallpaper_needs_dark">Only shows with a dark theme</string>
     <string name="system_wallpaper_title">System Wallpaper</string>
     <string name="immersive_title">Immersive Color</string>
     <string name="quick_settings_title">Quick Settings</string>

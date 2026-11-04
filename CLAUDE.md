@@ -83,7 +83,7 @@ ItemDecoration, no extra list rows).
 - `MainActivity` handles `uiMode` itself, so AppCompat does **not** rebuild it on a mode change. `applyThemeChoice()` therefore always calls `recreate()` once, and `onConfigurationChanged` calls `recreate()` when the effective light/dark mode differs from the one the activity was built with (system flips while theme is Auto); without it the window stays black while text turns dark.
   `MainActivity.onStop` skips "go back to home" while `isChangingConfigurations`, so theme/font/text-size changes keep you on the same screen.
 - `ThemeTransition` plays the circular reveal after the rebuild (old screenshot on top, circle grows from the tapped point).
-- Background: solid colour by default (`applyWindowBackground`), or the phone wallpaper if "System Wallpaper" is on.
+- Background: solid colour by default (`applyWindowBackground`), or the phone wallpaper if "System Wallpaper" is on **and the theme is dark** (`Prefs.wallpaperActive()`): a light theme's dark text is unreadable on a dark wallpaper, so with a light theme the setting is kept but ignored (the wallpaper row says so).
 - Font: Space Grotesk static Medium + Bold in a font family (`res/font/space_grotesk.xml`); users can pick other fonts (overlays in `styles.xml`). Always use `?attr/mainFontFamily`,
   never a hard-coded font. Bold is a text style (`mainTextStyle`). Text size is the global font scale (`Prefs.textSizeScale`).
 - **Landscape**: `layout-land/` has its own `fragment_home.xml` and `fragment_app_drawer.xml`. Change both together.

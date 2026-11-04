@@ -33,6 +33,7 @@ import app.olauncher.helper.deletePinnedShortcut
 import app.olauncher.helper.openScreenTimeApp
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.hideKeyboard
+import app.olauncher.helper.wallpaperActive
 import app.olauncher.helper.isEinkDisplay
 import app.olauncher.helper.isSystemApp
 import app.olauncher.helper.openAppInfo
@@ -87,7 +88,7 @@ class AppDrawerFragment : BaseFragment() {
         // The shaded drawer background is only for readability over a wallpaper.
         // Solid color mode: paint the drawer the same color as the window so it covers home while it slides up.
         // Wallpaper mode: transparent, or the soft shade when "transparent drawer" is off.
-        if (!prefs.systemWallpaper)
+        if (!prefs.wallpaperActive())
             binding.root.setBackgroundColor(app.olauncher.helper.SolidColors.colors[app.olauncher.helper.solidColorIndex(requireContext(), prefs)])
         else if (prefs.transparentAppDrawer) binding.root.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         initViews()

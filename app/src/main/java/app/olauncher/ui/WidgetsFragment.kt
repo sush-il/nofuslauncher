@@ -26,6 +26,7 @@ import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentWidgetsBinding
 import app.olauncher.helper.showToast
+import app.olauncher.helper.themeColor
 
 /**
  * The widget page (swipe right on home). Hosts widgets from other apps on a grid. Tap Edit to move widgets,
@@ -169,7 +170,10 @@ class WidgetsFragment : BaseFragment() {
         binding.editMono.alpha = if (entry != null) 1f else 0.4f
         binding.editRemove.alpha = if (entry != null) 1f else 0.4f
         // Grayscale chip looks pressed while it is on
-        binding.editMono.setBackgroundResource(if (entry?.mono == true) R.drawable.bg_choice_chip_selected else R.drawable.bg_choice_chip)
+        // ...and its text flips to the base colour so it stays readable on the filled background (same as ChoiceSheet)
+        val on = entry?.mono == true
+        binding.editMono.setBackgroundResource(if (on) R.drawable.bg_choice_chip_selected else R.drawable.bg_choice_chip)
+        binding.editMono.setTextColor(requireContext().themeColor(if (on) R.attr.surfaceBase else R.attr.textOnSurface))
     }
 
     private fun applyMonochrome(view: AppWidgetHostView, on: Boolean) {

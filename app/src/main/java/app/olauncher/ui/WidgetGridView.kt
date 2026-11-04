@@ -147,7 +147,10 @@ class WidgetGridView @JvmOverloads constructor(
                 it.sentH = view.measuredHeight
                 val wDp = (view.measuredWidth / density).toInt()
                 val hDp = (view.measuredHeight / density).toInt()
-                view.updateAppWidgetSize(null, wDp, hDp, wDp, hDp)
+                // Newer widgets (Glance / Compose) read the list of sizes; older ones read min/max
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
+                    view.updateAppWidgetSize(android.os.Bundle(), listOf(android.util.SizeF(wDp.toFloat(), hDp.toFloat())))
+                else view.updateAppWidgetSize(null, wDp, hDp, wDp, hDp)
             }
         }
     }

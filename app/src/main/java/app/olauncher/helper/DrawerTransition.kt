@@ -14,9 +14,9 @@ object DrawerTransition {
             1 -> builder.setEnterAnim(R.anim.fade_enter).setExitAnim(R.anim.fade_exit)
                 .setPopEnterAnim(R.anim.fade_enter).setPopExitAnim(R.anim.fade_exit)
 
-            // The original look: the drawer fades in while home fades out and drifts up a touch
-            2 -> builder.setEnterAnim(R.anim.fade_enter).setExitAnim(R.anim.slide_out_top)
-                .setPopEnterAnim(R.anim.slide_in_top).setPopExitAnim(R.anim.fade_exit)
+            // Two pages stacked: the drawer rises from the bottom while home moves up and out
+            2 -> builder.setEnterAnim(R.anim.drawer_enter).setExitAnim(R.anim.home_exit_up)
+                .setPopEnterAnim(R.anim.home_enter_down).setPopExitAnim(R.anim.drawer_exit)
 
             else -> builder.setEnterAnim(R.anim.none).setExitAnim(R.anim.none)
                 .setPopEnterAnim(R.anim.none).setPopExitAnim(R.anim.none)

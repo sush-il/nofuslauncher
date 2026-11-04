@@ -63,7 +63,7 @@ ItemDecoration, no extra list rows).
 - **Home apps** are 8 fixed slots in prefs (`appName1..8`, `appPackage1..8`, ...). Always go through `Prefs.readHomeSlots()`,
   `writeHomeSlots()`, `compactHomeApps()`, `setHomeApp()`, `homeSlotOf()`. Empty slots are hidden on home. An app can be on home only once.
   `homeAppsNum` is how many slots are shown.
-- **Folders**: JSON in prefs (`AppFolder(name, apps)`, app id = `package|user`, same key format as hidden apps). In the drawer they are `AppModel.FolderRow` items.
+- **Folders**: JSON in prefs (`AppFolder(name, apps)`, app id = `package|user`, same key format as hidden apps). In the drawer they are `AppModel.FolderRow` items, sorted A-Z at the top. Apps inside a folder are hidden from the main list unless `Prefs.showFolderAppsInList` (Drawer settings, off by default).
 - **Widgets**: JSON list of `WidgetEntry(id, mono, x, y, w, h)` in prefs (grid cells; `x = -1` = not placed yet; `Prefs.widgetGridColumns` records the column count they were saved for, `WidgetsFragment.migrateGrid()` rescales when `Constants.WIDGET_GRID_COLUMNS` changes). Widget ids belong to the phone and cannot be backed up.
   They are hosted with the **application context** on purpose: an Activity context makes AppCompat swap `ImageView` for `AppCompatImageView` inside the widget, RemoteViews cannot drive it, and the widget shows "Couldn't add widget". `WidgetGridView` does the grid, drag and edge-handle resize.
 - **Home blocks**: `fragment_home.xml` (and the landscape copy) is a vertical `homeBlocks` stack of three direct children: `dateTimeLayout` (clock), `tvScreenTime` (pill) and `homeAppsLayout` (apps, takes the remaining height). `Prefs.homeBlockOrder` holds their order; `HomeFragment.applyBlockOrder()` moves the views. Change the order in Home settings > Arrange home. `Prefs.homeStackAlignment` (spread = apps fill the space under the clock, the original look; `Prefs.homeBottomAlignment` then puts the apps at the bottom of that space; top / center / bottom = blocks are only as tall as needed). The settings sheet shows these as five options and `Prefs.homeBlockGap` (dp between blocks) are applied in `HomeFragment.applyBlockLayout()`. New blocks (our own widgets) should be added as more children plus an entry in `Constants.HOME_BLOCKS`.
@@ -90,7 +90,7 @@ ItemDecoration, no extra list rows).
 - **Landscape**: `layout-land/` has its own `fragment_home.xml` and `fragment_app_drawer.xml`. Change both together.
 
 ### Behaviours worth knowing
-- Swipe up opens the drawer (transition style is a setting; default is the original gentle crossfade). Swipe down opens the notification shade (toggle). Long press opens quick settings (toggle).
+- Swipe up opens the drawer (transition style is a setting; default is Slide: the drawer rises from the bottom while home moves up and out). Swipe down opens the notification shade (toggle). Long press opens quick settings (toggle).
 - Swipe left opens the swipe-left app. Swipe right opens the swipe-right app, unless the **widget page** is on; then swipe right opens the widget page (slides in from the left) and the swipe-right app is paused (its settings rows grey out).
 - Per-app time uses usage stats (`EventLogWrapper`), refreshed at most once a minute, optional, needs "usage access".
 - Long-press an app in the drawer: sheet with add to home / remove from home, hide, folder, screen time, app info, uninstall, rename (pencil).

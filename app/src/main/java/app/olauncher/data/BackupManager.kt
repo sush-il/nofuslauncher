@@ -80,6 +80,7 @@ object BackupManager {
         data.put("stripOnLeft", prefs.stripOnLeft)
         data.put("showGoogleApps", prefs.showGoogleApps)
         data.put("showSystemApps", prefs.showSystemApps)
+        data.put("showFolderAppsInList", prefs.showFolderAppsInList)
         data.put("drawerTransition", prefs.drawerTransition)
         data.put("immersiveColor", prefs.solidColor)
         data.put("swipeLeftEnabled", prefs.swipeLeftEnabled)
@@ -177,6 +178,7 @@ object BackupManager {
         if (data.has("showAzStrip")) run { prefs.showAzStrip = data.getBoolean("showAzStrip") }
         if (data.has("stripOnLeft")) run { prefs.stripOnLeft = data.getBoolean("stripOnLeft") }
         if (data.has("showGoogleApps")) run { prefs.showGoogleApps = data.getBoolean("showGoogleApps") }
+        if (data.has("showFolderAppsInList")) run { prefs.showFolderAppsInList = data.getBoolean("showFolderAppsInList") }
         if (data.has("showSystemApps")) run { prefs.showSystemApps = data.getBoolean("showSystemApps") }
         if (data.has("drawerTransition")) run { prefs.drawerTransition = data.getInt("drawerTransition").coerceIn(0, 2) }
         if (data.has("swipeLeftEnabled")) run { prefs.swipeLeftEnabled = data.getBoolean("swipeLeftEnabled") }

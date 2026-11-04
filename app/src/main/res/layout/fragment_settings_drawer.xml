@@ -109,6 +109,15 @@
                     app:rowTitle="@string/google_apps_title" />
 
                 <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowFolderApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowHasSwitch="true"
+                    app:rowIcon="@drawable/ic_nav_folder"
+                    app:rowSubtitle="@string/folder_apps_sub"
+                    app:rowTitle="@string/folder_apps_title" />
+
+                <app.olauncher.ui.SettingsRow
                     android:id="@+id/rowSystemApps"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

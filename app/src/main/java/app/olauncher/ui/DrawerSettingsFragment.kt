@@ -65,6 +65,8 @@ class DrawerSettingsFragment : BaseFragment() {
             prefs.showGoogleApps = it
             viewModel.getAppList()
         }
+        binding.rowFolderApps.setCheckedSilently(prefs.showFolderAppsInList)
+        binding.rowFolderApps.setOnCheckedChangeListener { prefs.showFolderAppsInList = it }
         binding.rowSystemApps.setCheckedSilently(prefs.showSystemApps)
         binding.rowSystemApps.setOnCheckedChangeListener {
             prefs.showSystemApps = it

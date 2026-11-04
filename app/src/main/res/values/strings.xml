@@ -170,6 +170,8 @@
     <string name="google_apps_title">Google Apps</string>
     <string name="google_apps_sub">Show Google apps in the drawer.</string>
     <string name="system_apps_title">System Apps</string>
+    <string name="folder_apps_title">Folder Apps in List</string>
+    <string name="folder_apps_sub">Also list apps that are inside a folder.</string>
     <string name="system_apps_sub">Show built-in apps in the drawer.</string>
     <string name="transition_title">Transition Style</string>
     <string name="transition_instant">Instant</string>

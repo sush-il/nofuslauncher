@@ -46,6 +46,7 @@ class Prefs(context: Context) {
     private val STRIP_ON_LEFT = "STRIP_ON_LEFT"
     private val SHOW_GOOGLE_APPS = "SHOW_GOOGLE_APPS"
     private val SHOW_SYSTEM_APPS = "SHOW_SYSTEM_APPS"
+    private val SHOW_FOLDER_APPS_IN_LIST = "SHOW_FOLDER_APPS_IN_LIST"
     private val DRAWER_TRANSITION = "DRAWER_TRANSITION"
     private val SHOW_TOTAL_SCREEN_TIME = "SHOW_TOTAL_SCREEN_TIME"
     private val FONT_CHOICE = "FONT_CHOICE"
@@ -303,6 +304,10 @@ class Prefs(context: Context) {
     var showGoogleApps: Boolean
         get() = prefs.getBoolean(SHOW_GOOGLE_APPS, true)
         set(value) = prefs.edit { putBoolean(SHOW_GOOGLE_APPS, value) }
+
+    var showFolderAppsInList: Boolean
+        get() = prefs.getBoolean(SHOW_FOLDER_APPS_IN_LIST, false)
+        set(value) = prefs.edit { putBoolean(SHOW_FOLDER_APPS_IN_LIST, value) }
 
     var showSystemApps: Boolean
         get() = prefs.getBoolean(SHOW_SYSTEM_APPS, true)

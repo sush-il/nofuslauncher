@@ -332,8 +332,6 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            topMargin = 8.dpToPx()
-            bottomMargin = 8.dpToPx()
             gravity = prefs.clockAlignment and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
         }
         binding.tvScreenTime.layoutParams = params
@@ -354,6 +352,30 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         wanted.forEach { blocks.addView(it) }
     }
 
+    /** Gap between the blocks and where the stack sits (top, centre, bottom, or spread with apps filling the rest). */
+    private fun applyBlockLayout() {
+        val blocks = binding.homeBlocks
+        val spread = prefs.homeStackAlignment == Constants.STACK_SPREAD
+        blocks.gravity = when (prefs.homeStackAlignment) {
+            Constants.STACK_CENTER -> Gravity.CENTER_VERTICAL
+            Constants.STACK_BOTTOM -> Gravity.BOTTOM
+            else -> Gravity.TOP
+        }
+        // Spread: the apps take the height that is left. Otherwise every block is just as tall as it needs to be.
+        (binding.homeAppsLayout.layoutParams as LinearLayout.LayoutParams).apply {
+            height = if (spread) 0 else LinearLayout.LayoutParams.WRAP_CONTENT
+            weight = if (spread) 1f else 0f
+        }
+        val gap = prefs.homeBlockGap.dpToPx()
+        for (i in 0 until blocks.childCount) {
+            (blocks.getChildAt(i).layoutParams as LinearLayout.LayoutParams).apply {
+                topMargin = if (i == 0) 0 else gap
+                bottomMargin = 0
+            }
+        }
+        blocks.requestLayout()
+    }
+
     private fun populateHomeScreen(appCountUpdated: Boolean) {
         applyBlockOrder()
         if (appCountUpdated) hideHomeApps()
@@ -361,6 +383,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
             populateScreenTime()
+        applyBlockLayout()
 
         val homeAppsNum = prefs.homeAppsNum
         if (homeAppsNum == 0) return

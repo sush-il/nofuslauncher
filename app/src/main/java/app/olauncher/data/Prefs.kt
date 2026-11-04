@@ -56,6 +56,8 @@ class Prefs(context: Context) {
     private val LONG_PRESS_GESTURE = "LONG_PRESS_GESTURE"
     private val CLOCK_ALIGNMENT = "CLOCK_ALIGNMENT"
     private val HOME_BLOCK_ORDER = "HOME_BLOCK_ORDER"
+    private val HOME_STACK_ALIGNMENT = "HOME_STACK_ALIGNMENT"
+    private val HOME_BLOCK_GAP = "HOME_BLOCK_GAP"
     private val STRIP_ON_LEFT = "STRIP_ON_LEFT"
     private val SHOW_GOOGLE_APPS = "SHOW_GOOGLE_APPS"
     private val SHOW_SYSTEM_APPS = "SHOW_SYSTEM_APPS"
@@ -290,6 +292,16 @@ class Prefs(context: Context) {
     var clockAlignment: Int
         get() = prefs.getInt(CLOCK_ALIGNMENT, Gravity.CENTER)
         set(value) = prefs.edit { putInt(CLOCK_ALIGNMENT, value) }
+
+    /** Vertical position of the home blocks: one of the Constants.STACK_* values. */
+    var homeStackAlignment: Int
+        get() = prefs.getInt(HOME_STACK_ALIGNMENT, Constants.STACK_SPREAD)
+        set(value) = prefs.edit { putInt(HOME_STACK_ALIGNMENT, value) }
+
+    /** Gap between home blocks in dp (one of Constants.BLOCK_GAPS_DP). */
+    var homeBlockGap: Int
+        get() = prefs.getInt(HOME_BLOCK_GAP, 16)
+        set(value) = prefs.edit { putInt(HOME_BLOCK_GAP, value) }
 
     /** Top-to-bottom order of the home blocks (see [Constants.HOME_BLOCKS]). Always contains every block once. */
     var homeBlockOrder: List<String>

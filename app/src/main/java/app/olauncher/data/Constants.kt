@@ -92,6 +92,15 @@ object Constants {
     const val BLOCK_APPS = "apps"
     val HOME_BLOCKS = listOf(BLOCK_CLOCK, BLOCK_SCREEN_TIME, BLOCK_APPS)
 
+    /** Where the home blocks sit vertically: spread = the apps fill the space under the clock (the original look). */
+    const val STACK_SPREAD = 0
+    const val STACK_TOP = 1
+    const val STACK_CENTER = 2
+    const val STACK_BOTTOM = 3
+
+    /** Choices for the gap between home blocks, in dp. */
+    val BLOCK_GAPS_DP = listOf(0, 8, 16, 32, 56, 88)
+
     const val HINT_RATE_US = 15
 
     const val LONG_PRESS_DELAY_MS = 150L

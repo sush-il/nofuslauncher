@@ -54,6 +54,25 @@ class HomeSettingsFragment : BaseFragment() {
         binding.rowArrangeHome.setOnClickListener {
             RearrangeDialog.forHomeBlocks(requireActivity(), prefs) { viewModel.refreshHome(false) }
         }
+        binding.rowStackPosition.setOnClickListener {
+            val names = listOf(R.string.stack_spread, R.string.stack_top, R.string.stack_center, R.string.stack_bottom).map { getString(it) }
+            ChoiceSheet(requireActivity(), getString(R.string.stack_position_title), names, checked = setOf(prefs.homeStackAlignment)) { index ->
+                prefs.homeStackAlignment = index
+                populateStack()
+                viewModel.refreshHome(false)
+            }.show()
+        }
+        binding.rowBlockGap.setOnClickListener {
+            val names = gapNames()
+            ChoiceSheet(
+                requireActivity(), getString(R.string.block_gap_title), names,
+                checked = setOf(Constants.BLOCK_GAPS_DP.indexOf(prefs.homeBlockGap).coerceAtLeast(0)),
+            ) { index ->
+                prefs.homeBlockGap = Constants.BLOCK_GAPS_DP[index]
+                populateStack()
+                viewModel.refreshHome(false)
+            }.show()
+        }
         binding.rowDateTime.setOnClickListener { showDateTimeMenu() }
         binding.rowAlignment.setOnClickListener { showAlignmentMenu() }
         binding.rowClockAlignment.setOnClickListener {
@@ -118,7 +137,26 @@ class HomeSettingsFragment : BaseFragment() {
         )
     )
 
+    private fun gapNames() = listOf(
+        R.string.gap_none, R.string.gap_tight, R.string.gap_small, R.string.gap_medium, R.string.gap_large, R.string.gap_xlarge,
+    ).map { getString(it) }
+
+    private fun populateStack() {
+        binding.rowStackPosition.setSubtitle(
+            getString(
+                when (prefs.homeStackAlignment) {
+                    Constants.STACK_TOP -> R.string.stack_top
+                    Constants.STACK_CENTER -> R.string.stack_center
+                    Constants.STACK_BOTTOM -> R.string.stack_bottom
+                    else -> R.string.stack_spread
+                }
+            )
+        )
+        binding.rowBlockGap.setSubtitle(gapNames()[Constants.BLOCK_GAPS_DP.indexOf(prefs.homeBlockGap).coerceAtLeast(0)])
+    }
+
     private fun populateAll() {
+        populateStack()
         populateClockAlignment()
         populateHomeApps()
         populateDateTime()

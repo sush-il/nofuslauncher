@@ -53,6 +53,22 @@
                     app:rowIcon="@drawable/ic_nav_home"
                     app:rowSubtitle="@string/arrange_home_sub"
                     app:rowTitle="@string/arrange_home_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowStackPosition"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_align"
+                    app:rowSubtitle="@string/stack_position_sub"
+                    app:rowTitle="@string/stack_position_title" />
+
+                <app.olauncher.ui.SettingsRow
+                    android:id="@+id/rowBlockGap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_nav_reorder"
+                    app:rowSubtitle="@string/block_gap_sub"
+                    app:rowTitle="@string/block_gap_title" />
             </LinearLayout>
 
             <TextView

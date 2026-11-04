@@ -3,6 +3,7 @@ package app.olauncher.helper
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
+import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.content.res.Configuration
@@ -77,6 +78,9 @@ fun Prefs.wallpaperActive(): Boolean = systemWallpaper && nightMode() == AppComp
 /** Wallpaper on: let the system wallpaper show through. Off: paint the window a solid color. */
 fun Activity.applyWindowBackground(prefs: Prefs) {
     if (prefs.wallpaperActive()) {
+        // The window must be translucent to show the wallpaper: with an opaque pixel format nothing clears the
+        // previous frame, so scrolling a transparent list leaves smeared trails of the old rows
+        window.setFormat(PixelFormat.TRANSLUCENT)
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
     } else {

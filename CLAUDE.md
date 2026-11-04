@@ -121,7 +121,7 @@ ItemDecoration, no extra list rows).
 1. Verify on the phone: adding a widget end to end (bind permission prompt, finishing a setup screen), monochrome look, remove. Checked: render, move/resize persist, setup screen opens, cancel is clean.
 2. Not yet verified on a device: first-run default home apps (needs a fresh install), the drawer in light mode, landscape, importing the reference launcher's backup file, the swipe-up animation feel.
 3. Widgets from other apps cannot match our design; monochrome is the only styling. Consider an invert mode for dark backgrounds.
-4. Change the package id before release; replace the launcher icon and name strings in other languages (only English strings were added).
+4. Change the package id before release; replace the launcher icon.
 5. Unused Olauncher leftovers were removed (daily wallpaper, double-tap-to-lock service and device admin, promo/rate/share code, network permission). They are in git history if ever needed.
 
 ## Maintaining this file

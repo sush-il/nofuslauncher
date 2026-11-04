@@ -53,6 +53,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Result of a widget's setup screen: (result code, widget id). */
     val widgetConfigResult = app.olauncher.helper.SingleLiveEvent<Pair<Int, Int>>()
+
+    /** True while a widget's permission or setup screen is open, so leaving our activity does not reset us to home. */
+    var isWidgetFlowOpen = false
     private var appUsageJob: Job? = null
     private var appUsageUpdatedAt = 0L
 

@@ -96,6 +96,7 @@ ItemDecoration, no extra list rows).
 - Long-press an app in the drawer: sheet with add to home / remove from home, hide, folder, screen time, app info, uninstall, rename (pencil).
   Long-press a home app: remove from home, change app, folder, rearrange, screen time, app info, uninstall, rename.
 - Tapping this app in the drawer opens its settings.
+- Leaving the activity resets to home (`backToHomeScreen`), except while `MainViewModel.isWidgetFlowOpen` (a widget's bind prompt or setup screen is open); otherwise the widget page is destroyed and the widget is never added.
 - Removed from Olauncher on purpose (UI and code): rate/share/pro/welcome pop ups, daily wallpaper, double-tap-to-lock (and its accessibility service / device admin), language picker, about links. The app needs no INTERNET permission.
 
 ## Features (keep this list current: `[x]` done, `[ ]` not done)

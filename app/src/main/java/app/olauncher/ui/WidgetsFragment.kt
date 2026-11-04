@@ -202,6 +202,7 @@ class WidgetsFragment : BaseFragment() {
     private fun startAdd(info: AppWidgetProviderInfo) {
         val id = host.allocateAppWidgetId()
         pendingId = id
+        viewModel.isWidgetFlowOpen = true
         if (manager.bindAppWidgetIdIfAllowed(id, info.provider)) {
             afterBound(id)
         } else {
@@ -227,6 +228,7 @@ class WidgetsFragment : BaseFragment() {
 
     private fun addWidget(id: Int) {
         pendingId = -1
+        viewModel.isWidgetFlowOpen = false
         val info = manager.getAppWidgetInfo(id)
         val grid = binding.widgetGrid
         val screenWidth = resources.displayMetrics.widthPixels
@@ -241,6 +243,7 @@ class WidgetsFragment : BaseFragment() {
     }
 
     private fun cancelPending() {
+        viewModel.isWidgetFlowOpen = false
         if (pendingId > 0) host.deleteAppWidgetId(pendingId)
         pendingId = -1
     }

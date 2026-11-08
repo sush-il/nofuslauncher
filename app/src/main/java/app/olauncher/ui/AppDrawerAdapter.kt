@@ -152,7 +152,7 @@ class AppDrawerAdapter(
                 isBangSearch = charSearch?.startsWith("!") ?: false
                 autoLaunch = allowAutoLaunch && (charSearch?.startsWith(" ")?.not() ?: true)
 
-                val appFilteredList = (if (charSearch.isNullOrBlank()) appsList
+                val appFilteredList = (if (charSearch.isNullOrBlank()) browseList()
                 else appsList.filter { app ->
                     app !is AppModel.PrivateSpaceHeader && app !is AppModel.FolderRow && appLabelMatches(app.appLabel, charSearch)
                 } as MutableList<AppModel>)
@@ -197,7 +197,13 @@ class AppDrawerAdapter(
         }
     }
 
-    fun setAppList(appsList: MutableList<AppModel>) {
+    /** Apps shown only while searching (e.g. apps inside a folder), not when just browsing the list. */
+    private var hiddenWhenBrowsing: (AppModel) -> Boolean = { false }
+
+    private fun browseList(): MutableList<AppModel> = appsList.filterNot(hiddenWhenBrowsing).toMutableList()
+
+    fun setAppList(appsList: MutableList<AppModel>, hiddenWhenBrowsing: (AppModel) -> Boolean = { false }) {
+        this.hiddenWhenBrowsing = hiddenWhenBrowsing
         // Add empty app for bottom padding in recyclerview and assign to list
         appsList.add(
             AppModel.App(
@@ -210,8 +216,8 @@ class AppDrawerAdapter(
             )
         )
         this.appsList = appsList
-        this.appFilteredList = appsList
-        submitList(appsList)
+        this.appFilteredList = browseList()
+        submitList(appFilteredList)
     }
 
     fun launchFirstInList() {

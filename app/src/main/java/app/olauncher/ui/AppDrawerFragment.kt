@@ -499,8 +499,8 @@ class AppDrawerFragment : BaseFragment() {
         // Apps that live in a folder are left out of the main list unless the user wants them in both places
         val inFolders = folders.flatMapTo(HashSet()) { it.apps }
         val hideFoldered = flag == Constants.FLAG_LAUNCH_APP && !prefs.showFolderAppsInList && inFolders.isNotEmpty()
-        val apps = if (hideFoldered) allApps.filterNot { AppFolder.appId(it.appPackage, it.user) in inFolders } else allApps
-        val combined = apps.toMutableList()
+        // Foldered apps stay in the list but are hidden while browsing, so search still finds them
+        val combined = allApps.toMutableList()
         if (flag == Constants.FLAG_LAUNCH_APP)
             combined.addAll(0, folders.sortedBy { it.name.lowercase() }.map { AppModel.FolderRow(it.name, it.apps) })
 
@@ -511,7 +511,9 @@ class AppDrawerFragment : BaseFragment() {
             }
         }
 
-        adapter.setAppList(combined)
+        adapter.setAppList(combined) {
+            hideFoldered && it is AppModel.App && AppFolder.appId(it.appPackage, it.user) in inFolders
+        }
         adapter.filter.filter(binding.search.query)
     }
 

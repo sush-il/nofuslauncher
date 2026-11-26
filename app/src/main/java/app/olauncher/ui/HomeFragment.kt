@@ -480,8 +480,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private fun refreshHomeAppDecor() {
         val ctx = context ?: return
         // No "App" placeholder rows: only slots that hold an app are shown. With none at all, a short hint instead.
-        var anyApp = false
-        homeAppViews().forEach { if (it.text.isNullOrEmpty()) it.visibility = View.GONE else anyApp = true }
+        homeAppViews().forEach { if (it.text.isNullOrEmpty()) it.visibility = View.GONE }
+        // Decide from saved prefs, not the views: the views are empty for a moment while the screen is rebuilt
+        // (e.g. coming back from an app), which flashed the hint.
+        val anyApp = prefs.homeAppsNum > 0 && prefs.readHomeSlots().isNotEmpty()
         binding.homeEmptyHint.isVisible = !anyApp
         val usageOn = prefs.showAppUsage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
                 ctx.appUsagePermissionGranted()
